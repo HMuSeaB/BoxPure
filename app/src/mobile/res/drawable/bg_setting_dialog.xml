@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings Dialog Background - Linear/ExploreOS Dark Glass with Gradient Border -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Outer glow / gradient border -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:startColor="#50BB86FC"
+                android:endColor="#5000C8F8"
+                android:angle="135" />
+            <corners android:radius="20dp" />
+        </shape>
+    </item>
+    <!-- Inner dark fill -->
+    <item
+        android:left="1dp"
+        android:top="1dp"
+        android:right="1dp"
+        android:bottom="1dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#F0101216" />
+            <corners android:radius="19dp" />
+        </shape>
+    </item>
+</layer-list>

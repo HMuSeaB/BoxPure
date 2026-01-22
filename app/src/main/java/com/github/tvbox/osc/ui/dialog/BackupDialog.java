@@ -7,6 +7,7 @@ import android.content.SharedPreferences;
 import android.os.Environment;
 import android.os.Handler;
 import android.view.View;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -62,36 +63,8 @@ public class BackupDialog extends BaseDialog {
                 adapter.setNewData(allBackup());
             }
         });
-        findViewById(R.id.storagePermission).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (XXPermissions.isGranted(getContext(), DefaultConfig.StoragePermissionGroup())) {
-                    Toast.makeText(getContext(), HomeActivity.getRes().getString(R.string.set_permission_ok), Toast.LENGTH_SHORT).show();
-                } else {
-                    XXPermissions.with(getContext())
-                            .permission(DefaultConfig.StoragePermissionGroup())
-                            .request(new OnPermissionCallback() {
-                                @Override
-                                public void onGranted(List<String> permissions, boolean all) {
-                                    if (all) {
-                                        adapter.setNewData(allBackup());
-                                        Toast.makeText(getContext(), HomeActivity.getRes().getString(R.string.set_permission_ok), Toast.LENGTH_SHORT).show();
-                                    }
-                                }
-
-                                @Override
-                                public void onDenied(List<String> permissions, boolean never) {
-                                    if (never) {
-                                        Toast.makeText(getContext(), HomeActivity.getRes().getString(R.string.set_permission_fail2), Toast.LENGTH_SHORT).show();
-                                        XXPermissions.startPermissionActivity((Activity) getContext(), permissions);
-                                    } else {
-                                        Toast.makeText(getContext(), HomeActivity.getRes().getString(R.string.set_permission_fail1), Toast.LENGTH_SHORT).show();
-                                    }
-                                }
-                            });
-                }
-            }
-        });
+        TextView tvPath = findViewById(R.id.tvBackupPath);
+        tvPath.setText(Environment.getExternalStorageDirectory().getAbsolutePath() + "/tvbox_backup/");
     }
 
     List<String> allBackup() {
@@ -103,7 +76,8 @@ public class BackupDialog extends BaseDialog {
             Arrays.sort(list, new Comparator<File>() {
                 @Override
                 public int compare(File o1, File o2) {
-                    if (o1.isDirectory() && o2.isFile()) return -1;
+                    if (o1.isDirectory() && o2.isFile())
+                        return -1;
                     return o1.isFile() && o2.isDirectory() ? 1 : o2.getName().compareTo(o1.getName());
                 }
             });
@@ -136,17 +110,20 @@ public class BackupDialog extends BaseDialog {
                         String hawkJson = new String(data, "UTF-8");
                         JSONObject jsonObject = new JSONObject(hawkJson);
                         Iterator<String> it = jsonObject.keys();
-                        SharedPreferences sharedPreferences = App.getInstance().getSharedPreferences("Hawk2", Context.MODE_PRIVATE);
+                        SharedPreferences sharedPreferences = App.getInstance().getSharedPreferences("Hawk2",
+                                Context.MODE_PRIVATE);
                         while (it.hasNext()) {
                             String key = it.next();
                             String value = jsonObject.getString(key);
                             if (key.equals("cipher_key")) {
-                                App.getInstance().getSharedPreferences("crypto.KEY_256", Context.MODE_PRIVATE).edit().putString(key, value).commit();
+                                App.getInstance().getSharedPreferences("crypto.KEY_256", Context.MODE_PRIVATE).edit()
+                                        .putString(key, value).commit();
                             } else {
                                 sharedPreferences.edit().putString(key, value).commit();
                             }
                         }
-                        Toast.makeText(getContext(), HomeActivity.getRes().getString(R.string.set_rest_ok), Toast.LENGTH_SHORT).show();
+                        Toast.makeText(getContext(), HomeActivity.getRes().getString(R.string.set_rest_ok),
+                                Toast.LENGTH_SHORT).show();
                         new Handler().postDelayed(new Runnable() {
                             @Override
                             public void run() {
@@ -154,16 +131,19 @@ public class BackupDialog extends BaseDialog {
                             }
                         }, 3000);
                     } else {
-                        Toast.makeText(getContext(), HomeActivity.getRes().getString(R.string.set_rest_fail_hk), Toast.LENGTH_SHORT).show();
+                        Toast.makeText(getContext(), HomeActivity.getRes().getString(R.string.set_rest_fail_hk),
+                                Toast.LENGTH_SHORT).show();
                     }
                 } else {
-                    Toast.makeText(getContext(), HomeActivity.getRes().getString(R.string.set_rest_fail_db), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(getContext(), HomeActivity.getRes().getString(R.string.set_rest_fail_db),
+                            Toast.LENGTH_SHORT).show();
                 }
             }
         } catch (Throwable e) {
             e.printStackTrace();
         }
     }
+
     private void restartApp() {
         Context context = getContext();
         if (context != null) {
@@ -188,7 +168,8 @@ public class BackupDialog extends BaseDialog {
             backup.mkdirs();
             File db = new File(backup, "sqlite");
             if (AppDataManager.backup(db)) {
-                SharedPreferences sharedPreferences = App.getInstance().getSharedPreferences("Hawk2", Context.MODE_PRIVATE);
+                SharedPreferences sharedPreferences = App.getInstance().getSharedPreferences("Hawk2",
+                        Context.MODE_PRIVATE);
                 JSONObject jsonObject = new JSONObject();
                 for (String key : sharedPreferences.getAll().keySet()) {
                     jsonObject.put(key, sharedPreferences.getString(key, ""));
@@ -199,17 +180,21 @@ public class BackupDialog extends BaseDialog {
                 }
                 if (!FileUtils.writeSimple(jsonObject.toString().getBytes("UTF-8"), new File(backup, "hawk"))) {
                     backup.delete();
-                    Toast.makeText(getContext(), HomeActivity.getRes().getString(R.string.set_bkup_fail_hk), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(getContext(), HomeActivity.getRes().getString(R.string.set_bkup_fail_hk),
+                            Toast.LENGTH_SHORT).show();
                 } else {
-                    Toast.makeText(getContext(), HomeActivity.getRes().getString(R.string.set_bkup_ok), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(getContext(), HomeActivity.getRes().getString(R.string.set_bkup_ok),
+                            Toast.LENGTH_SHORT).show();
                 }
             } else {
-                Toast.makeText(getContext(), HomeActivity.getRes().getString(R.string.set_bkup_fail_db), Toast.LENGTH_SHORT).show();
+                Toast.makeText(getContext(), HomeActivity.getRes().getString(R.string.set_bkup_fail_db),
+                        Toast.LENGTH_SHORT).show();
                 backup.delete();
             }
         } catch (Throwable e) {
             e.printStackTrace();
-            Toast.makeText(getContext(), HomeActivity.getRes().getString(R.string.set_bkup_fail), Toast.LENGTH_SHORT).show();
+            Toast.makeText(getContext(), HomeActivity.getRes().getString(R.string.set_bkup_fail), Toast.LENGTH_SHORT)
+                    .show();
         }
     }
 
@@ -218,7 +203,8 @@ public class BackupDialog extends BaseDialog {
             String root = Environment.getExternalStorageDirectory().getAbsolutePath();
             File backup = new File(root + "/tvbox_backup/" + dir);
             FileUtils.recursiveDelete(backup);
-            Toast.makeText(getContext(), HomeActivity.getRes().getString(R.string.set_bkup_del), Toast.LENGTH_SHORT).show();
+            Toast.makeText(getContext(), HomeActivity.getRes().getString(R.string.set_bkup_del), Toast.LENGTH_SHORT)
+                    .show();
         } catch (Throwable e) {
             e.printStackTrace();
         }

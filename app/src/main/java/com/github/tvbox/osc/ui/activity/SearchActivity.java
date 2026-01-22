@@ -1,6 +1,7 @@
 package com.github.tvbox.osc.ui.activity;
 
 import android.app.Activity;
+import android.app.Dialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -97,6 +98,8 @@ public class SearchActivity extends BaseActivity {
     private CustomEditText etSearch;
     private TextView tvSearch;
     private TextView tvClear;
+    private TvRecyclerView mGridViewSource;
+    private com.github.tvbox.osc.ui.adapter.FastListAdapter sourceAdapter;
     private SearchKeyboard keyboard;
     private TextView tvAddress;
     private ImageView ivQRCode;
@@ -111,6 +114,8 @@ public class SearchActivity extends BaseActivity {
     private LinearLayout llWord;
 
     private ImageView clearHistory;
+    private Dialog sourceDialog;
+    private ImageView btnSourceSelector;
     private SearchPresenter searchPresenter;
 
     private String sKey;
@@ -138,6 +143,7 @@ public class SearchActivity extends BaseActivity {
 
     /*
      * 禁止软键盘
+     * 
      * @param activity Activity
      */
     public static void disableKeyboard(Activity activity) {
@@ -145,8 +151,17 @@ public class SearchActivity extends BaseActivity {
         activity.getWindow().addFlags(WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM);
     }
 
+    private boolean isMobile() {
+        try {
+            return getResources().getBoolean(R.bool.is_mobile);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     /*
      * 启用软键盘
+     * 
      * @param activity Activity
      */
     public static void enableKeyboard(Activity activity) {
@@ -162,7 +177,8 @@ public class SearchActivity extends BaseActivity {
     public void hideSystemKeyBoard() {
         InputMethodManager imm = (InputMethodManager) this.getSystemService(Context.INPUT_METHOD_SERVICE);
         if (imm.isActive()) {
-            imm.hideSoftInputFromWindow(etSearch.getApplicationWindowToken(), InputMethodManager.RESULT_UNCHANGED_SHOWN);
+            imm.hideSoftInputFromWindow(etSearch.getApplicationWindowToken(),
+                    InputMethodManager.RESULT_UNCHANGED_SHOWN);
         }
     }
 
@@ -214,7 +230,6 @@ public class SearchActivity extends BaseActivity {
         wordAdapter = new PinyinAdapter();
         mGridViewWord.setAdapter(wordAdapter);
 
-
         wordAdapter.setOnItemClickListener(new BaseQuickAdapter.OnItemClickListener() {
             @Override
             public void onItemClick(BaseQuickAdapter adapter, View view, int position) {
@@ -232,16 +247,18 @@ public class SearchActivity extends BaseActivity {
                 }
             }
         });
-		//添加放大效果
+        // 添加放大效果
         mGridView.setOnItemListener(new TvRecyclerView.OnItemListener() {
             @Override
             public void onItemPreSelected(TvRecyclerView parent, View itemView, int position) {
-                itemView.animate().scaleX(1.0f).scaleY(1.0f).setDuration(300).setInterpolator(new BounceInterpolator()).start();
+                itemView.animate().scaleX(1.0f).scaleY(1.0f).setDuration(300).setInterpolator(new BounceInterpolator())
+                        .start();
             }
 
             @Override
             public void onItemSelected(TvRecyclerView parent, View itemView, int position) {
-                itemView.animate().scaleX(1.15f).scaleY(1.15f).setDuration(300).setInterpolator(new BounceInterpolator()).start();
+                itemView.animate().scaleX(1.15f).scaleY(1.15f).setDuration(300)
+                        .setInterpolator(new BounceInterpolator()).start();
             }
 
             @Override
@@ -249,13 +266,27 @@ public class SearchActivity extends BaseActivity {
 
             }
         });
+        
+        // Mobile Source Dialog
+        if (isMobile()) {
+             initSourceDialog();
+             btnSourceSelector = findViewById(R.id.btnSourceSelector);
+             if (btnSourceSelector != null) {
+                 btnSourceSelector.setOnClickListener(new View.OnClickListener() {
+                     @Override
+                     public void onClick(View v) {
+                         showSourceDialog();
+                     }
+                 });
+             }
+        }
+
         mGridView.setHasFixedSize(true);
         // lite
-        if (Hawk.get(HawkConfig.SEARCH_VIEW, 0) == 0)
-            mGridView.setLayoutManager(new V7LinearLayoutManager(this.mContext, 1, false));
-            // with preview
+        if (isMobile() || Hawk.get(HawkConfig.SEARCH_VIEW, 0) != 0)
+            mGridView.setLayoutManager(new V7GridLayoutManager(this.mContext, 3)); // Mobile uses 3 columns
         else
-            mGridView.setLayoutManager(new V7GridLayoutManager(this.mContext, 4));
+            mGridView.setLayoutManager(new V7LinearLayoutManager(this.mContext, 1, false));
         searchAdapter = new SearchAdapter();
         mGridView.setAdapter(searchAdapter);
         searchAdapter.setOnItemClickListener(new BaseQuickAdapter.OnItemClickListener() {
@@ -324,6 +355,8 @@ public class SearchActivity extends BaseActivity {
                     tv_history.setVisibility(View.VISIBLE);
                     searchTips.setVisibility(View.VISIBLE);
                     llWord.setVisibility(View.VISIBLE);
+                    if (tHotSearchText != null) tHotSearchText.setVisibility(View.VISIBLE);
+                    if (mGridViewWord != null) mGridViewWord.setVisibility(View.VISIBLE);
                     mGridView.setVisibility(View.GONE);
                 }
             }
@@ -340,10 +373,12 @@ public class SearchActivity extends BaseActivity {
         etSearch.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-//                Toast.makeText(mContext,"点击",Toast.LENGTH_SHORT).show();
-                if (!hasKeyBoard) enableKeyboard(SearchActivity.this);
-                openSystemKeyBoard();//再次尝试拉起键盘
-                SearchActivity.this.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+                // Toast.makeText(mContext,"点击",Toast.LENGTH_SHORT).show();
+                if (!hasKeyBoard)
+                    enableKeyboard(SearchActivity.this);
+                openSystemKeyBoard();// 再次尝试拉起键盘
+                SearchActivity.this.getWindow()
+                        .setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
             }
         });
         etSearch.setOnKeyListener(new View.OnKeyListener() {
@@ -364,7 +399,8 @@ public class SearchActivity extends BaseActivity {
                         } else if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
                             etSearch.focusSearch(View.FOCUS_DOWN).requestFocus();
                             return true;
-                        } else if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT && (len == 0 || etSearch.getSelectionStart() == len)) {
+                        } else if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT
+                                && (len == 0 || etSearch.getSelectionStart() == len)) {
                             etSearch.focusSearch(View.FOCUS_RIGHT).requestFocus();
                             return true;
                         }
@@ -419,7 +455,7 @@ public class SearchActivity extends BaseActivity {
             SourceBean sourceBean = ApiConfig.get().getSource(this.sKey);
             string = sourceBean != null ? sourceBean.getName() : "全局搜索";
         }
-        filterBtn.setSelected(true);//能动起来的关键代码
+        filterBtn.setSelected(true);// 能动起来的关键代码
         filterBtn.setText(string);
         filterBtn.setOnClickListener(new View.OnClickListener() {
 
@@ -479,7 +515,7 @@ public class SearchActivity extends BaseActivity {
                             sKey = value.getKey();
                             SettingsUtil.hkPut(HawkConfig.SEARCH_FILTER_KEY, sKey);
                             dialog.dismiss();
-                            //search(wd)
+                            // search(wd)
                         }
 
                         @Override
@@ -488,12 +524,14 @@ public class SearchActivity extends BaseActivity {
                         }
                     }, new DiffUtil.ItemCallback<SourceBean>() {
                         @Override
-                        public boolean areItemsTheSame(@NonNull @NotNull SourceBean oldItem, @NonNull @NotNull SourceBean newItem) {
+                        public boolean areItemsTheSame(@NonNull @NotNull SourceBean oldItem,
+                                @NonNull @NotNull SourceBean newItem) {
                             return oldItem == newItem;
                         }
 
                         @Override
-                        public boolean areContentsTheSame(@NonNull @NotNull SourceBean oldItem, @NonNull @NotNull SourceBean newItem) {
+                        public boolean areContentsTheSame(@NonNull @NotNull SourceBean oldItem,
+                                @NonNull @NotNull SourceBean newItem) {
                             return oldItem.getKey().equals(newItem.getKey());
                         }
                     }, siteKey, i);
@@ -515,7 +553,8 @@ public class SearchActivity extends BaseActivity {
                             searchAbleSource.add(sourceBean);
                         }
                     }
-                    mSearchCheckboxDialog = new SearchCheckboxDialog(SearchActivity.this, searchAbleSource, mCheckSources);
+                    mSearchCheckboxDialog = new SearchCheckboxDialog(SearchActivity.this, searchAbleSource,
+                            mCheckSources);
                 }
                 mSearchCheckboxDialog.setOnDismissListener(new DialogInterface.OnDismissListener() {
                     @Override
@@ -552,7 +591,7 @@ public class SearchActivity extends BaseActivity {
                     jumpActivity(FastSearchActivity.class, bundle);
                 } else {
                     search(content);
-                    //etSearch.setSelection(etSearch.getText().length());
+                    // etSearch.setSelection(etSearch.getText().length());
                 }
             }
         });
@@ -570,7 +609,7 @@ public class SearchActivity extends BaseActivity {
         OkGo.get("https://tv.aiseet.atianqi.com/i-tvbin/qtv_video/search/get_search_smart_box")
                 .params("format", "json")
                 .params("page_num", 0)
-                .params("page_size", 50) //随便改
+                .params("page_size", 50) // 随便改
                 .params("key", key)
                 .execute(new AbsCallback() {
                     @Override
@@ -644,15 +683,19 @@ public class SearchActivity extends BaseActivity {
                                     .get("data").getAsJsonObject()
                                     .get("mapResult").getAsJsonObject();
                             List<String> emoji;
-                            if(Build.VERSION.SDK_INT <= Build.VERSION_CODES.N)
-                                emoji = Arrays.asList(" ❶ "," ❷ "," ❸ "," ❹ "," ❺ "," ❻ "," ❼ "," ❽ "," ❾ "," ❿ "," ⑪ "," ⑫ "," ⑬ "," ⑭ "," ⑮ "," ⑯ "," ⑰ "," ⑱ "," ⑲ "," ⑳ ");
-                             else
-                                emoji = Arrays.asList("\uD83E\uDD47","\uD83E\uDD48","\uD83E\uDD49"," ❹ "," ❺ "," ❻ "," ❼ "," ❽ "," ❾ "," ❿ "," ⑪ "," ⑫ "," ⑬ "," ⑭ "," ⑮ "," ⑯ "," ⑰ "," ⑱ "," ⑲ "," ⑳ ");
+                            if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.N)
+                                emoji = Arrays.asList(" ❶ ", " ❷ ", " ❸ ", " ❹ ", " ❺ ", " ❻ ", " ❼ ", " ❽ ", " ❾ ",
+                                        " ❿ ", " ⑪ ", " ⑫ ", " ⑬ ", " ⑭ ", " ⑮ ", " ⑯ ", " ⑰ ", " ⑱ ", " ⑲ ", " ⑳ ");
+                            else
+                                emoji = Arrays.asList("\uD83E\uDD47", "\uD83E\uDD48", "\uD83E\uDD49", " ❹ ", " ❺ ",
+                                        " ❻ ", " ❼ ", " ❽ ", " ❾ ", " ❿ ", " ⑪ ", " ⑫ ", " ⑬ ", " ⑭ ", " ⑮ ", " ⑯ ",
+                                        " ⑰ ", " ⑱ ", " ⑲ ", " ⑳ ");
                             JsonArray itemList = mapResult.get("0").getAsJsonObject()
                                     .get("listInfo").getAsJsonArray();
                             for (int i = 0; i < 10; i++) {
                                 JsonObject obj = itemList.get(i).getAsJsonObject();
-                                String hotKey = obj.get("title").getAsString().trim().replaceAll("<|>|《|》|-", "").split(" ")[0];
+                                String hotKey = obj.get("title").getAsString().trim().replaceAll("<|>|《|》|-", "")
+                                        .split(" ")[0];
                                 hots.add(emoji.get(i) + "\uFEFF" + hotKey);
                             }
                             wordAdapter.setNewData(hots);
@@ -760,7 +803,7 @@ public class SearchActivity extends BaseActivity {
         }
         if (siteKey.size() <= 0) {
             Toast.makeText(mContext, getString(R.string.search_site), Toast.LENGTH_SHORT).show();
-            //showEmpty();
+            // showEmpty();
             return;
         }
 
@@ -775,7 +818,8 @@ public class SearchActivity extends BaseActivity {
     }
 
     private void searchData(AbsXml absXml) {
-        if (absXml != null && absXml.movie != null && absXml.movie.videoList != null && absXml.movie.videoList.size() > 0) {
+        if (absXml != null && absXml.movie != null && absXml.movie.videoList != null
+                && absXml.movie.videoList.size() > 0) {
             List<Movie.Video> data = new ArrayList<>();
             for (Movie.Video video : absXml.movie.videoList) {
                 data.add(video);
@@ -788,6 +832,8 @@ public class SearchActivity extends BaseActivity {
                 tv_history.setVisibility(View.GONE);
                 searchTips.setVisibility(View.GONE);
                 llWord.setVisibility(View.GONE);
+                if (tHotSearchText != null) tHotSearchText.setVisibility(View.GONE);
+                if (mGridViewWord != null) mGridViewWord.setVisibility(View.GONE);
                 mGridView.setVisibility(View.VISIBLE);
             }
         }
@@ -827,5 +873,69 @@ public class SearchActivity extends BaseActivity {
         etSearch.requestFocus();
         etSearch.setText(inputMsgEvent.getText());
         search(inputMsgEvent.getText());
+    }
+
+    private void initSourceDialog() {
+        sourceDialog = new Dialog(this, android.R.style.Theme_Translucent_NoTitleBar_Fullscreen);
+        View dialogView = View.inflate(this, R.layout.dialog_source_selector, null);
+        sourceDialog.setContentView(dialogView);
+        sourceDialog.setCancelable(true);
+
+        // Background click to dismiss
+        dialogView.findViewById(R.id.dialogBackground).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                sourceDialog.dismiss();
+            }
+        });
+
+        // Initialize source list in dialog
+        mGridViewSource = dialogView.findViewById(R.id.mGridViewSource);
+        mGridViewSource.setHasFixedSize(true);
+        mGridViewSource.setLayoutManager(new V7LinearLayoutManager(this.mContext, 1, false));
+        sourceAdapter = new com.github.tvbox.osc.ui.adapter.FastListAdapter();
+        mGridViewSource.setAdapter(sourceAdapter);
+
+        // Populate sources
+        ArrayList<String> sourceNames = new ArrayList<>();
+        sourceNames.add("全部");
+
+        List<SourceBean> allSourceBean = ApiConfig.get().getSourceBeanList();
+        for (SourceBean sourceBean : allSourceBean) {
+            if (sourceBean.isSearchable()) {
+                sourceNames.add(sourceBean.getName());
+            }
+        }
+        sourceAdapter.setNewData(sourceNames);
+
+        sourceAdapter.setOnItemClickListener(new BaseQuickAdapter.OnItemClickListener() {
+            @Override
+            public void onItemClick(BaseQuickAdapter adapter, View view, int position) {
+                String name = sourceAdapter.getItem(position);
+                if ("全部".equals(name)) {
+                    sKey = "";
+                    if(filterBtn != null) filterBtn.setText("全局搜索");
+                } else {
+                    for (SourceBean sourceBean : allSourceBean) {
+                        if (sourceBean.getName().equals(name)) {
+                            sKey = sourceBean.getKey();
+                            if(filterBtn != null) filterBtn.setText(name);
+                            break;
+                        }
+                    }
+                }
+                SettingsUtil.hkPut(HawkConfig.SEARCH_FILTER_KEY, sKey);
+                sourceDialog.dismiss();
+                if (!TextUtils.isEmpty(keyword)) {
+                    search(keyword);
+                }
+            }
+        });
+    }
+
+    private void showSourceDialog() {
+        if (sourceDialog != null) {
+            sourceDialog.show();
+        }
     }
 }

@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mobile Config Dialog - Simplified (No QR Code) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/bg_setting_dialog"
+    android:padding="24dp"
+    android:layout_margin="24dp">
+
+    <!-- Title -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="配置数据源"
+        android:textColor="@color/mobile_text_primary"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="20dp" />
+
+    <!-- Input 1: 点播接口 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="12dp">
+        
+        <EditText
+            android:id="@+id/input"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_setting_input"
+            android:hint="点播接口地址"
+            android:textColorHint="@color/mobile_text_hint"
+            android:textColor="@color/mobile_text_primary"
+            android:textSize="14sp"
+            android:paddingHorizontal="12dp"
+            android:maxLines="1"
+            android:inputType="text" />
+
+        <LinearLayout
+            android:id="@+id/apiHistory"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_setting_input"
+            android:gravity="center"
+            android:clickable="true"
+            android:focusable="true">
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:src="@drawable/icon_history"
+                android:tint="@color/mobile_text_secondary" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Input 2: 直播接口 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="12dp">
+        
+        <EditText
+            android:id="@+id/input_live"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_setting_input"
+            android:hint="直播接口地址"
+            android:textColorHint="@color/mobile_text_hint"
+            android:textColor="@color/mobile_text_primary"
+            android:textSize="14sp"
+            android:paddingHorizontal="12dp"
+            android:maxLines="1"
+            android:inputType="text" />
+
+        <LinearLayout
+            android:id="@+id/liveHistory"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_setting_input"
+            android:gravity="center"
+            android:clickable="true"
+            android:focusable="true">
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:src="@drawable/icon_history"
+                android:tint="@color/mobile_text_secondary" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Input 3: 壁纸接口 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="24dp">
+        
+        <EditText
+            android:id="@+id/input_epg"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_setting_input"
+            android:hint="壁纸接口地址"
+            android:textColorHint="@color/mobile_text_hint"
+            android:textColor="@color/mobile_text_primary"
+            android:textSize="14sp"
+            android:paddingHorizontal="12dp"
+            android:maxLines="1"
+            android:inputType="text" />
+
+        <LinearLayout
+            android:id="@+id/EPGHistory"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_setting_input"
+            android:gravity="center"
+            android:clickable="true"
+            android:focusable="true">
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:src="@drawable/icon_history"
+                android:tint="@color/mobile_text_secondary" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Buttons -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/storagePermission"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            style="@style/ButtonSecondary"
+            android:text="存储权限"
+            android:layout_marginEnd="12dp" />
+
+        <TextView
+            android:id="@+id/inputSubmit"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            style="@style/ButtonPrimary"
+            android:text="确定" />
+    </LinearLayout>
+
+    <!-- Hidden Views for Compatibility -->
+    <ImageView android:id="@+id/ivQRCode" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+    <TextView android:id="@+id/tvAddress" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+    <EditText android:id="@+id/input_proxy" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+
+</LinearLayout>

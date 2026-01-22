@@ -67,12 +67,13 @@ public class HistoryAdapter extends BaseQuickAdapter<VodInfo, BaseViewHolder> {
             tvNote.setVisibility(View.VISIBLE);
         }*/
 
-        helper.setVisible(R.id.tvLang, false);
-        helper.setVisible(R.id.tvArea, false);
+        if (helper.getView(R.id.tvLang) != null) helper.setVisible(R.id.tvLang, false);
+        if (helper.getView(R.id.tvArea) != null) helper.setVisible(R.id.tvArea, false);
         if (item.note == null || item.note.isEmpty()) {
-            helper.setVisible(R.id.tvNote, false);
+            if (helper.getView(R.id.tvNote) != null) helper.setVisible(R.id.tvNote, false);
         } else {
             helper.setText(R.id.tvNote, item.note);
+            if (helper.getView(R.id.tvNote) != null) helper.setVisible(R.id.tvNote, true);
         }
         helper.setText(R.id.tvName, item.name);
         // helper.setText(R.id.tvActor, item.actor);

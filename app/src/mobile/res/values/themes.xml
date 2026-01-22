@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mobile 主题: 现代化手机风格 -->
+    <style name="MobileTheme" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <!-- 主色调 -->
+        <item name="colorPrimary">@color/mobile_primary</item>
+        <item name="colorPrimaryVariant">@color/mobile_primary_dark</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        
+        <!-- 次要色 -->
+        <item name="colorSecondary">@color/mobile_accent</item>
+        <item name="colorSecondaryVariant">@color/mobile_accent_dark</item>
+        <item name="colorOnSecondary">@android:color/white</item>
+        
+        <!-- 背景 -->
+        <item name="android:colorBackground">@color/mobile_background</item>
+        <item name="colorSurface">@color/mobile_surface</item>
+        
+        <!-- 状态栏 -->
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/mobile_surface</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

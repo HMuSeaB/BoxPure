@@ -10,6 +10,8 @@ import android.telephony.TelephonyManager;
 import android.util.DisplayMetrics;
 import android.view.WindowManager;
 
+import com.github.tvbox.osc.R;
+
 public class ScreenUtils {
 
     public static double getSqrt(Activity activity) {
@@ -23,7 +25,8 @@ public class ScreenUtils {
     }
 
     private static boolean checkScreenLayoutIsTv(Context context) {
-        return (context.getResources().getConfiguration().screenLayout & Configuration.SCREENLAYOUT_SIZE_MASK) > Configuration.SCREENLAYOUT_SIZE_LARGE;
+        return (context.getResources().getConfiguration().screenLayout
+                & Configuration.SCREENLAYOUT_SIZE_MASK) > Configuration.SCREENLAYOUT_SIZE_LARGE;
     }
 
     private static boolean checkIsPhone(Context context) {
@@ -32,8 +35,19 @@ public class ScreenUtils {
     }
 
     public static boolean isTv(Context context) {
+        // 检查是否强制手机 UI 模式
+        try {
+            boolean forceMobile = context.getResources().getBoolean(R.bool.force_mobile_ui);
+            if (forceMobile) {
+                return false; // 强制手机模式，不是 TV
+            }
+        } catch (Exception ignored) {
+            // 资源不存在时忽略
+        }
+
         UiModeManager uiModeManager = (UiModeManager) context.getSystemService(UI_MODE_SERVICE);
-        return uiModeManager.getCurrentModeType() == Configuration.UI_MODE_TYPE_TELEVISION || (checkScreenLayoutIsTv(context) && !checkIsPhone(context));
+        return uiModeManager.getCurrentModeType() == Configuration.UI_MODE_TYPE_TELEVISION
+                || (checkScreenLayoutIsTv(context) && !checkIsPhone(context));
     }
 
 }

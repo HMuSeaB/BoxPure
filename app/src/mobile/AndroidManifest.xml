@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Mobile flavor: Override to portrait orientation -->
+    <application>
+        <!-- 首页 -->
+        <activity
+            android:name="com.github.tvbox.osc.ui.activity.HomeActivity"
+            android:screenOrientation="portrait"
+            tools:replace="android:screenOrientation" />
+
+        <!-- 详情页 -->
+        <activity
+            android:name="com.github.tvbox.osc.ui.activity.DetailActivity"
+            android:screenOrientation="portrait"
+            tools:replace="android:screenOrientation" />
+
+        <!-- 搜索页 -->
+        <activity
+            android:name="com.github.tvbox.osc.ui.activity.SearchActivity"
+            android:screenOrientation="portrait"
+            tools:replace="android:screenOrientation" />
+
+        <!-- 搜索结果页 -->
+        <activity
+            android:name="com.github.tvbox.osc.ui.activity.FastSearchActivity"
+            android:screenOrientation="portrait"
+            tools:replace="android:screenOrientation" />
+
+        <!-- 收藏页 -->
+        <activity
+            android:name="com.github.tvbox.osc.ui.activity.CollectActivity"
+            android:screenOrientation="portrait"
+            tools:replace="android:screenOrientation" />
+
+        <!-- 历史记录页 -->
+        <activity
+            android:name="com.github.tvbox.osc.ui.activity.HistoryActivity"
+            android:screenOrientation="portrait"
+            tools:replace="android:screenOrientation" />
+
+        <!-- 设置页 -->
+        <activity
+            android:name="com.github.tvbox.osc.ui.activity.SettingActivity"
+            android:screenOrientation="portrait"
+            tools:replace="android:screenOrientation" />
+
+        <!-- 播放器保持自动旋转 -->
+        <activity
+            android:name="com.github.tvbox.osc.ui.activity.PlayActivity"
+            android:screenOrientation="sensorLandscape"
+            tools:replace="android:screenOrientation" />
+
+    </application>
+
+</manifest>

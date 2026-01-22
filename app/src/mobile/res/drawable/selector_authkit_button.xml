@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:enterFadeDuration="200"
+    android:exitFadeDuration="200">
+
+    <!-- Selected: Gradient + Subtle Border -->
+    <item android:state_selected="true">
+        <shape android:shape="rectangle">
+            <corners android:radius="20dp" />
+            <solid android:color="#26FFFFFF" />
+            <stroke android:width="1dp" android:color="#80FFFFFF" />
+        </shape>
+    </item>
+
+    <!-- Focused: Same as Selected -->
+    <item android:state_focused="true">
+        <shape android:shape="rectangle">
+            <corners android:radius="20dp" />
+            <solid android:color="#26FFFFFF" />
+            <stroke android:width="1dp" android:color="#80FFFFFF" />
+        </shape>
+    </item>
+
+    <!-- Pressed: Slightly darker/distinct -->
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <corners android:radius="20dp" />
+            <solid android:color="#40FFFFFF" />
+            <stroke android:width="1dp" android:color="#A0FFFFFF" />
+        </shape>
+    </item>
+
+    <!-- Default: Transparent or Very Subtle -->
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="20dp" />
+            <solid android:color="#00000000" />
+            <stroke android:width="0dp" android:color="#00000000" />
+        </shape>
+    </item>
+</selector>

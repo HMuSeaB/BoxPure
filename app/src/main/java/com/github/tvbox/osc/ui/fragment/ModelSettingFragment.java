@@ -111,8 +111,10 @@ public class ModelSettingFragment extends BaseLazyFragment {
         // Home Section
         tvHomeApi = findViewById(R.id.tvHomeApi);
         tvHomeApi.setText(ApiConfig.get().getHomeSourceBean().getName());
-        tvHomeShow = findViewById(R.id.tvHomeShow);
-        tvHomeShow.setText(Hawk.get(HawkConfig.HOME_SHOW_SOURCE, false) ? "开启" : "关闭");
+        // Removed: llHomeShow functionality
+        // tvHomeShow = findViewById(R.id.tvHomeShow);
+        // tvHomeShow.setText(Hawk.get(HawkConfig.HOME_SHOW_SOURCE, false) ? "开启" :
+        // "关闭");
         tvHomeRec = findViewById(R.id.tvHomeRec);
         tvHomeRec.setText(getHomeRecName(Hawk.get(HawkConfig.HOME_REC, 0)));
         tvHomeNum = findViewById(R.id.tvHomeNum);
@@ -142,7 +144,7 @@ public class ModelSettingFragment extends BaseLazyFragment {
         tvHomeDefaultShow = findViewById(R.id.tvHomeDefaultShow);
         tvHomeDefaultShow.setText(Hawk.get(HawkConfig.HOME_DEFAULT_SHOW, false) ? "开启" : "关闭");
 
-        //takagen99 : Set HomeApi as default
+        // takagen99 : Set HomeApi as default
         findViewById(R.id.llHomeApi).requestFocus();
 
         findViewById(R.id.llDebug).setOnClickListener(new View.OnClickListener() {
@@ -153,7 +155,8 @@ public class ModelSettingFragment extends BaseLazyFragment {
                 tvDebugOpen.setText(Hawk.get(HawkConfig.DEBUG_OPEN, false) ? "开启" : "关闭");
             }
         });
-        // Input Source URL ------------------------------------------------------------------------
+        // Input Source URL
+        // ------------------------------------------------------------------------
         findViewById(R.id.llApi).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -205,7 +208,8 @@ public class ModelSettingFragment extends BaseLazyFragment {
                 dialog.show();
             }
         });
-        // 1. HOME Configuration ---------------------------------------------------------------- //
+        // 1. HOME Configuration
+        // ---------------------------------------------------------------- //
         // Select Home Source ------------------------------------
         findViewById(R.id.llHomeApi).setOnClickListener(new View.OnClickListener() {
             @Override
@@ -213,15 +217,18 @@ public class ModelSettingFragment extends BaseLazyFragment {
                 FastClickCheckUtil.check(v);
                 List<SourceBean> sites = new ArrayList<>();
                 for (SourceBean sb : ApiConfig.get().getSourceBeanList()) {
-                    if (sb.getHide() == 0) sites.add(sb);
+                    if (sb.getHide() == 0)
+                        sites.add(sb);
                 }
                 if (sites.size() > 0) {
                     SelectDialog<SourceBean> dialog = new SelectDialog<>(mActivity);
 
                     // Multi Column Selection
                     int spanCount = (int) Math.floor(sites.size() / 10);
-                    if (spanCount <= 1) spanCount = 1;
-                    if (spanCount >= 3) spanCount = 3;
+                    if (spanCount <= 1)
+                        spanCount = 1;
+                    if (spanCount >= 3)
+                        spanCount = 3;
 
                     TvRecyclerView tvRecyclerView = dialog.findViewById(R.id.list);
                     tvRecyclerView.setLayoutManager(new V7GridLayoutManager(dialog.getContext(), spanCount));
@@ -245,12 +252,14 @@ public class ModelSettingFragment extends BaseLazyFragment {
                         }
                     }, new DiffUtil.ItemCallback<SourceBean>() {
                         @Override
-                        public boolean areItemsTheSame(@NonNull @NotNull SourceBean oldItem, @NonNull @NotNull SourceBean newItem) {
+                        public boolean areItemsTheSame(@NonNull @NotNull SourceBean oldItem,
+                                @NonNull @NotNull SourceBean newItem) {
                             return oldItem == newItem;
                         }
 
                         @Override
-                        public boolean areContentsTheSame(@NonNull @NotNull SourceBean oldItem, @NonNull @NotNull SourceBean newItem) {
+                        public boolean areContentsTheSame(@NonNull @NotNull SourceBean oldItem,
+                                @NonNull @NotNull SourceBean newItem) {
                             return oldItem.getKey().equals(newItem.getKey());
                         }
                     }, sites, sites.indexOf(ApiConfig.get().getHomeSourceBean()));
@@ -258,23 +267,29 @@ public class ModelSettingFragment extends BaseLazyFragment {
                 }
             }
         });
-        // Switch to show / hide source header --------------------------
-        findViewById(R.id.llHomeShow).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                FastClickCheckUtil.check(v);
-                Hawk.put(HawkConfig.HOME_SHOW_SOURCE, !Hawk.get(HawkConfig.HOME_SHOW_SOURCE, false));
-                tvHomeShow.setText(Hawk.get(HawkConfig.HOME_SHOW_SOURCE, true) ? "开启" : "关闭");
-            }
-        });
-        findViewById(R.id.llHomeIcon).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                FastClickCheckUtil.check(v);
-                HomeIconDialog dialog = new HomeIconDialog(mActivity);
-                dialog.show();
-            }
-        });
+        // Removed: llHomeShow and llHomeIcon functionality
+        /*
+         * findViewById(R.id.llHomeShow).setOnClickListener(new View.OnClickListener() {
+         * 
+         * @Override
+         * public void onClick(View v) {
+         * FastClickCheckUtil.check(v);
+         * Hawk.put(HawkConfig.HOME_SHOW_SOURCE, !Hawk.get(HawkConfig.HOME_SHOW_SOURCE,
+         * false));
+         * tvHomeShow.setText(Hawk.get(HawkConfig.HOME_SHOW_SOURCE, true) ? "开启" :
+         * "关闭");
+         * }
+         * });
+         * findViewById(R.id.llHomeIcon).setOnClickListener(new View.OnClickListener() {
+         * 
+         * @Override
+         * public void onClick(View v) {
+         * FastClickCheckUtil.check(v);
+         * HomeIconDialog dialog = new HomeIconDialog(mActivity);
+         * dialog.show();
+         * }
+         * });
+         */
         // Select Home Display Type : Douban / Recommended / History -----
         findViewById(R.id.llHomeRec).setOnClickListener(new View.OnClickListener() {
             @Override
@@ -300,12 +315,14 @@ public class ModelSettingFragment extends BaseLazyFragment {
                     }
                 }, new DiffUtil.ItemCallback<Integer>() {
                     @Override
-                    public boolean areItemsTheSame(@NonNull @NotNull Integer oldItem, @NonNull @NotNull Integer newItem) {
+                    public boolean areItemsTheSame(@NonNull @NotNull Integer oldItem,
+                            @NonNull @NotNull Integer newItem) {
                         return oldItem.intValue() == newItem.intValue();
                     }
 
                     @Override
-                    public boolean areContentsTheSame(@NonNull @NotNull Integer oldItem, @NonNull @NotNull Integer newItem) {
+                    public boolean areContentsTheSame(@NonNull @NotNull Integer oldItem,
+                            @NonNull @NotNull Integer newItem) {
                         return oldItem.intValue() == newItem.intValue();
                     }
                 }, types, defaultPos);
@@ -339,19 +356,22 @@ public class ModelSettingFragment extends BaseLazyFragment {
                     }
                 }, new DiffUtil.ItemCallback<Integer>() {
                     @Override
-                    public boolean areItemsTheSame(@NonNull @NotNull Integer oldItem, @NonNull @NotNull Integer newItem) {
+                    public boolean areItemsTheSame(@NonNull @NotNull Integer oldItem,
+                            @NonNull @NotNull Integer newItem) {
                         return oldItem.intValue() == newItem.intValue();
                     }
 
                     @Override
-                    public boolean areContentsTheSame(@NonNull @NotNull Integer oldItem, @NonNull @NotNull Integer newItem) {
+                    public boolean areContentsTheSame(@NonNull @NotNull Integer oldItem,
+                            @NonNull @NotNull Integer newItem) {
                         return oldItem.intValue() == newItem.intValue();
                     }
                 }, types, defaultPos);
                 dialog.show();
             }
         });
-        // 2. PLAYER Configuration -------------------------------------------------------------- //
+        // 2. PLAYER Configuration
+        // -------------------------------------------------------------- //
         // Switch for Preview Window -------------------------------
         findViewById(R.id.showPreview).setOnClickListener(new View.OnClickListener() {
             @Override
@@ -389,19 +409,21 @@ public class ModelSettingFragment extends BaseLazyFragment {
                     }
                 }, new DiffUtil.ItemCallback<Integer>() {
                     @Override
-                    public boolean areItemsTheSame(@NonNull @NotNull Integer oldItem, @NonNull @NotNull Integer newItem) {
+                    public boolean areItemsTheSame(@NonNull @NotNull Integer oldItem,
+                            @NonNull @NotNull Integer newItem) {
                         return oldItem.intValue() == newItem.intValue();
                     }
 
                     @Override
-                    public boolean areContentsTheSame(@NonNull @NotNull Integer oldItem, @NonNull @NotNull Integer newItem) {
+                    public boolean areContentsTheSame(@NonNull @NotNull Integer oldItem,
+                            @NonNull @NotNull Integer newItem) {
                         return oldItem.intValue() == newItem.intValue();
                     }
                 }, players, defaultPos);
                 dialog.show();
             }
         });
-        //后台播放
+        // 后台播放
         View backgroundPlay = findViewById(R.id.llBackgroundPlay);
         TextView tvBgPlayType = findViewById(R.id.tvBackgroundPlayType);
         Integer defaultBgPlayTypePos = Hawk.get(HawkConfig.BACKGROUND_PLAY_TYPE, 0);
@@ -421,6 +443,7 @@ public class ModelSettingFragment extends BaseLazyFragment {
                     tvBgPlayType.setText(value);
                     Hawk.put(HawkConfig.BACKGROUND_PLAY_TYPE, pos);
                 }
+
                 @Override
                 public String getDisplay(String val) {
                     return val;
@@ -430,11 +453,12 @@ public class ModelSettingFragment extends BaseLazyFragment {
                 public boolean areItemsTheSame(@NonNull @NotNull String oldItem, @NonNull @NotNull String newItem) {
                     return oldItem.equals(newItem);
                 }
+
                 @Override
                 public boolean areContentsTheSame(@NonNull @NotNull String oldItem, @NonNull @NotNull String newItem) {
                     return oldItem.equals(newItem);
                 }
-            }, bgPlayTypes,bgPlayTypePos);
+            }, bgPlayTypes, bgPlayTypePos);
             dialog.show();
         });
         // Select PLAYER Type --------------------------------------------
@@ -448,13 +472,13 @@ public class ModelSettingFragment extends BaseLazyFragment {
                 players.add(1);
                 players.add(2);
                 players.add(3);
-                if (MXPlayer.getPackageInfo()!=null){
+                if (MXPlayer.getPackageInfo() != null) {
                     players.add(10);
                 }
-                if (ReexPlayer.getPackageInfo() != null){
+                if (ReexPlayer.getPackageInfo() != null) {
                     players.add(11);
                 }
-                if (Kodi.getPackageInfo() != null){
+                if (Kodi.getPackageInfo() != null) {
                     players.add(12);
                 }
                 SelectDialog<Integer> dialog = new SelectDialog<>(mActivity);
@@ -473,12 +497,14 @@ public class ModelSettingFragment extends BaseLazyFragment {
                     }
                 }, new DiffUtil.ItemCallback<Integer>() {
                     @Override
-                    public boolean areItemsTheSame(@NonNull @NotNull Integer oldItem, @NonNull @NotNull Integer newItem) {
+                    public boolean areItemsTheSame(@NonNull @NotNull Integer oldItem,
+                            @NonNull @NotNull Integer newItem) {
                         return oldItem.intValue() == newItem.intValue();
                     }
 
                     @Override
-                    public boolean areContentsTheSame(@NonNull @NotNull Integer oldItem, @NonNull @NotNull Integer newItem) {
+                    public boolean areContentsTheSame(@NonNull @NotNull Integer oldItem,
+                            @NonNull @NotNull Integer newItem) {
                         return oldItem.intValue() == newItem.intValue();
                     }
                 }, players, defaultPos);
@@ -486,9 +512,8 @@ public class ModelSettingFragment extends BaseLazyFragment {
             }
         });
 
-
         // Select DECODER Type --------------------------------------------
-        //更改选择是否用硬解码还是软解码 改成播放器设置
+        // 更改选择是否用硬解码还是软解码 改成播放器设置
         findViewById(R.id.llMediaSetting).setOnClickListener(view -> {
             FastClickCheckUtil.check(view);
             MediaSettingDialog mediaSettingDialog = new MediaSettingDialog(view.getContext());
@@ -502,7 +527,8 @@ public class ModelSettingFragment extends BaseLazyFragment {
             tvVideoPurifyText.setText(Hawk.get(HawkConfig.VIDEO_PURIFY, true) ? "开启" : "关闭");
         });
 
-        // 3. SYSTEM Configuration -------------------------------------------------------------- //
+        // 3. SYSTEM Configuration
+        // -------------------------------------------------------------- //
         // Select Webview ---------------------------------------------
         findViewById(R.id.llParseWebVew).setOnClickListener(new View.OnClickListener() {
             @Override
@@ -512,7 +538,8 @@ public class ModelSettingFragment extends BaseLazyFragment {
                 Hawk.put(HawkConfig.PARSE_WEBVIEW, useSystem);
                 tvParseWebView.setText(Hawk.get(HawkConfig.PARSE_WEBVIEW, true) ? "系统自带" : "XWalkView");
                 if (!useSystem) {
-                    Toast.makeText(mContext, "注意: XWalkView只适用于部分低Android版本，Android5.0以上推荐使用系统自带", Toast.LENGTH_LONG).show();
+                    Toast.makeText(mContext, "注意: XWalkView只适用于部分低Android版本，Android5.0以上推荐使用系统自带", Toast.LENGTH_LONG)
+                            .show();
                     XWalkInitDialog dialog = new XWalkInitDialog(mContext);
                     dialog.setOnListener(new XWalkInitDialog.OnListener() {
                         @Override
@@ -548,12 +575,14 @@ public class ModelSettingFragment extends BaseLazyFragment {
                     }
                 }, new DiffUtil.ItemCallback<Integer>() {
                     @Override
-                    public boolean areItemsTheSame(@NonNull @NotNull Integer oldItem, @NonNull @NotNull Integer newItem) {
+                    public boolean areItemsTheSame(@NonNull @NotNull Integer oldItem,
+                            @NonNull @NotNull Integer newItem) {
                         return oldItem.intValue() == newItem.intValue();
                     }
 
                     @Override
-                    public boolean areContentsTheSame(@NonNull @NotNull Integer oldItem, @NonNull @NotNull Integer newItem) {
+                    public boolean areContentsTheSame(@NonNull @NotNull Integer oldItem,
+                            @NonNull @NotNull Integer newItem) {
                         return oldItem.intValue() == newItem.intValue();
                     }
                 }, renders, defaultPos);
@@ -590,7 +619,8 @@ public class ModelSettingFragment extends BaseLazyFragment {
                     }
 
                     @Override
-                    public boolean areContentsTheSame(@NonNull @NotNull String oldItem, @NonNull @NotNull String newItem) {
+                    public boolean areContentsTheSame(@NonNull @NotNull String oldItem,
+                            @NonNull @NotNull String newItem) {
                         return oldItem.equals(newItem);
                     }
                 }, OkGoHelper.dnsHttpsList, dohUrl);
@@ -622,22 +652,23 @@ public class ModelSettingFragment extends BaseLazyFragment {
                 FastClickCheckUtil.check(v);
                 if (!ApiConfig.get().wallpaper.isEmpty())
                     Toast.makeText(mContext, getString(R.string.mn_wall_load), Toast.LENGTH_SHORT).show();
-                OkGo.<File>get(ApiConfig.get().wallpaper).execute(new FileCallback(requireActivity().getFilesDir().getAbsolutePath(), "wp") {
-                    @Override
-                    public void onSuccess(Response<File> response) {
-                        ((BaseActivity) requireActivity()).changeWallpaper(true);
-                    }
+                OkGo.<File>get(ApiConfig.get().wallpaper)
+                        .execute(new FileCallback(requireActivity().getFilesDir().getAbsolutePath(), "wp") {
+                            @Override
+                            public void onSuccess(Response<File> response) {
+                                ((BaseActivity) requireActivity()).changeWallpaper(true);
+                            }
 
-                    @Override
-                    public void onError(Response<File> response) {
-                        super.onError(response);
-                    }
+                            @Override
+                            public void onError(Response<File> response) {
+                                super.onError(response);
+                            }
 
-                    @Override
-                    public void downloadProgress(Progress progress) {
-                        super.downloadProgress(progress);
-                    }
-                });
+                            @Override
+                            public void downloadProgress(Progress progress) {
+                                super.downloadProgress(progress);
+                            }
+                        });
             }
         });
         // Restore Default Wallpaper from system -------------------------
@@ -675,12 +706,14 @@ public class ModelSettingFragment extends BaseLazyFragment {
                     }
                 }, new DiffUtil.ItemCallback<Integer>() {
                     @Override
-                    public boolean areItemsTheSame(@NonNull @NotNull Integer oldItem, @NonNull @NotNull Integer newItem) {
+                    public boolean areItemsTheSame(@NonNull @NotNull Integer oldItem,
+                            @NonNull @NotNull Integer newItem) {
                         return oldItem.intValue() == newItem.intValue();
                     }
 
                     @Override
-                    public boolean areContentsTheSame(@NonNull @NotNull Integer oldItem, @NonNull @NotNull Integer newItem) {
+                    public boolean areContentsTheSame(@NonNull @NotNull Integer oldItem,
+                            @NonNull @NotNull Integer newItem) {
                         return oldItem.intValue() == newItem.intValue();
                     }
                 }, types, defaultPos);
@@ -721,12 +754,14 @@ public class ModelSettingFragment extends BaseLazyFragment {
                     }
                 }, new DiffUtil.ItemCallback<Integer>() {
                     @Override
-                    public boolean areItemsTheSame(@NonNull @NotNull Integer oldItem, @NonNull @NotNull Integer newItem) {
+                    public boolean areItemsTheSame(@NonNull @NotNull Integer oldItem,
+                            @NonNull @NotNull Integer newItem) {
                         return oldItem.intValue() == newItem.intValue();
                     }
 
                     @Override
-                    public boolean areContentsTheSame(@NonNull @NotNull Integer oldItem, @NonNull @NotNull Integer newItem) {
+                    public boolean areContentsTheSame(@NonNull @NotNull Integer oldItem,
+                            @NonNull @NotNull Integer newItem) {
                         return oldItem.intValue() == newItem.intValue();
                     }
                 }, types, defaultPos);
@@ -772,12 +807,14 @@ public class ModelSettingFragment extends BaseLazyFragment {
                     }
                 }, new DiffUtil.ItemCallback<Integer>() {
                     @Override
-                    public boolean areItemsTheSame(@NonNull @NotNull Integer oldItem, @NonNull @NotNull Integer newItem) {
+                    public boolean areItemsTheSame(@NonNull @NotNull Integer oldItem,
+                            @NonNull @NotNull Integer newItem) {
                         return oldItem.intValue() == newItem.intValue();
                     }
 
                     @Override
-                    public boolean areContentsTheSame(@NonNull @NotNull Integer oldItem, @NonNull @NotNull Integer newItem) {
+                    public boolean areContentsTheSame(@NonNull @NotNull Integer oldItem,
+                            @NonNull @NotNull Integer newItem) {
                         return oldItem.intValue() == newItem.intValue();
                     }
                 }, types, defaultPos);
@@ -802,14 +839,20 @@ public class ModelSettingFragment extends BaseLazyFragment {
             }
         });
 
-        findViewById(R.id.llHomeLive).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                FastClickCheckUtil.check(v);
-                Hawk.put(HawkConfig.HOME_DEFAULT_SHOW, !Hawk.get(HawkConfig.HOME_DEFAULT_SHOW, false));
-                tvHomeDefaultShow.setText(Hawk.get(HawkConfig.HOME_DEFAULT_SHOW, true) ? "开启" : "关闭");
-            }
-        });
+        // Removed: llHomeLive functionality
+        /*
+         * findViewById(R.id.llHomeLive).setOnClickListener(new View.OnClickListener() {
+         * 
+         * @Override
+         * public void onClick(View v) {
+         * FastClickCheckUtil.check(v);
+         * Hawk.put(HawkConfig.HOME_DEFAULT_SHOW,
+         * !Hawk.get(HawkConfig.HOME_DEFAULT_SHOW, false));
+         * tvHomeDefaultShow.setText(Hawk.get(HawkConfig.HOME_DEFAULT_SHOW, true) ? "开启"
+         * : "关闭");
+         * }
+         * });
+         */
 
         SettingActivity.callback = new SettingActivity.DevModeCallback() {
             @Override
@@ -871,15 +914,16 @@ public class ModelSettingFragment extends BaseLazyFragment {
     }
 
     void reloadActivity() {
-        Intent intent = getActivity().getApplicationContext().getPackageManager().getLaunchIntentForPackage(getActivity().getApplication().getPackageName());
+        Intent intent = getActivity().getApplicationContext().getPackageManager()
+                .getLaunchIntentForPackage(getActivity().getApplication().getPackageName());
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP
                 | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         Bundle bundle = new Bundle();
         bundle.putBoolean("useCache", true);
         intent.putExtras(bundle);
         getActivity().getApplicationContext().startActivity(intent);
-        //  android.os.Process.killProcess(android.os.Process.myPid());
-        //  System.exit(0);
+        // android.os.Process.killProcess(android.os.Process.myPid());
+        // System.exit(0);
     }
 
 }

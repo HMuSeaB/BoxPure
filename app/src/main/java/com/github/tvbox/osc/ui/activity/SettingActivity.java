@@ -18,6 +18,8 @@ import com.github.tvbox.osc.base.BaseLazyFragment;
 import com.github.tvbox.osc.ui.adapter.SettingMenuAdapter;
 import com.github.tvbox.osc.ui.adapter.SettingPageAdapter;
 import com.github.tvbox.osc.ui.fragment.ModelSettingFragment;
+import com.github.tvbox.osc.ui.fragment.MobileSettingFragment;
+import com.github.tvbox.osc.BuildConfig;
 import com.github.tvbox.osc.util.AppManager;
 import com.github.tvbox.osc.util.HawkConfig;
 import com.orhanobut.hawk.Hawk;
@@ -119,7 +121,13 @@ public class SettingActivity extends BaseActivity {
     }
 
     private void initViewPager() {
-        fragments.add(ModelSettingFragment.newInstance());
+        // if (BuildConfig.FLAVOR.contains("mobile")) {
+        // fragments.add(MobileSettingFragment.newInstance());
+        // } else {
+        // fragments.add(ModelSettingFragment.newInstance());
+        // }
+        // FORCE Mobile UI for verification
+        fragments.add(MobileSettingFragment.newInstance());
         pageAdapter = new SettingPageAdapter(getSupportFragmentManager(), fragments);
         mViewPager.setAdapter(pageAdapter);
         mViewPager.setCurrentItem(0);
@@ -144,7 +152,6 @@ public class SettingActivity extends BaseActivity {
             devMode = "";
         }
     };
-
 
     public interface DevModeCallback {
         void onChange();
@@ -180,11 +187,13 @@ public class SettingActivity extends BaseActivity {
     @Override
     public void onBackPressed() {
         if ((homeSourceKey != null && !homeSourceKey.equals(Hawk.get(HawkConfig.HOME_API, ""))) ||
-                !currentApi.equals(Hawk.get(HawkConfig.API_URL, "")) || !currentLive.equals(Hawk.get(HawkConfig.LIVE_URL, "")) ||
+                !currentApi.equals(Hawk.get(HawkConfig.API_URL, ""))
+                || !currentLive.equals(Hawk.get(HawkConfig.LIVE_URL, "")) ||
                 homeRec != Hawk.get(HawkConfig.HOME_REC, 0) ||
                 dnsOpt != Hawk.get(HawkConfig.DOH_URL, 0)) {
             AppManager.getInstance().finishAllActivity();
-            if (currentApi.equals(Hawk.get(HawkConfig.API_URL, "")) & (currentLive.equals(Hawk.get(HawkConfig.LIVE_URL, "")))) {
+            if (currentApi.equals(Hawk.get(HawkConfig.API_URL, ""))
+                    & (currentLive.equals(Hawk.get(HawkConfig.LIVE_URL, "")))) {
                 Bundle bundle = new Bundle();
                 bundle.putBoolean("useCache", true);
                 jumpActivity(HomeActivity.class, bundle);

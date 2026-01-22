@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#08090C</color>
+    <color name="colorPrimaryDark">#08090C</color>
+    <color name="colorAccent">#00C8F8</color>
+    
+    <!-- Linear / ExploreOS Palette -->
+    <color name="mobile_background">#08090C</color>
+    <color name="mobile_surface">#1AFFFFFF</color>
+    <color name="mobile_text_primary">#FFFFFF</color>
+    <color name="mobile_text_secondary">#80FFFFFF</color>
+    <color name="mobile_text_hint">#4DFFFFFF</color>
+    
+    <color name="explore_accent_cyan">#00C8F8</color>
+    <color name="explore_accent_cyan_alpha">#3300C8F8</color>
+    <color name="explore_accent_purple">#BB86FC</color>
+    
+    <color name="linear_bg_card">#1AFFFFFF</color>
+    <color name="linear_bg_immersive">#101216</color>
+    <color name="linear_bg_search">#26FFFFFF</color>
+    <color name="linear_bg_glass">#1AFFFFFF</color>
+    
+    <color name="glass_surface">#1AFFFFFF</color>
+    <color name="glass_border">#33FFFFFF</color>
+    <color name="gradient_start_purple">#BB86FC</color>
+    <color name="gradient_end_blue">#00C8F8</color>
+    <color name="linear_bg_card_highlight">#33FFFFFF</color>
+    <color name="linear_bg_dark">#08090C</color>
+    <color name="linear_bg_light">#FFFFFF</color>
+
+    <!-- Missing Colors for Styles -->
+    <color name="mobile_primary">#08090C</color>
+    <color name="mobile_primary_dark">#08090C</color>
+    <color name="mobile_accent">#00C8F8</color>
+    <color name="mobile_accent_dark">#0090B0</color>
+
+    <!-- Navigation Colors -->
+    <color name="nav_bg">#000000</color>
+    <color name="nav_item_selected">#00C8F8</color>
+    <color name="nav_item_unselected">#80FFFFFF</color>
+</resources>

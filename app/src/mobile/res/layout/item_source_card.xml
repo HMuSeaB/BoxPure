@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Source Item Card - Linear/ExploreOS Style -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/bg_setting_card"
+    android:padding="12dp"
+    android:layout_margin="4dp"
+    android:gravity="center"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground">
+
+    <!-- Source Name -->
+    <TextView
+        android:id="@+id/tvSourceName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="数据源名称"
+        android:textColor="@color/mobile_text_primary"
+        android:textSize="13sp"
+        android:gravity="center"
+        android:maxLines="2"
+        android:ellipsize="end" />
+
+    <!-- Selected Indicator (optional) -->
+    <View
+        android:id="@+id/viewSelected"
+        android:layout_width="6dp"
+        android:layout_height="6dp"
+        android:layout_marginTop="6dp"
+        android:background="@drawable/bg_dot_accent"
+        android:visibility="gone" />
+
+</LinearLayout>

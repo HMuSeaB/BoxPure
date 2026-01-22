@@ -99,3 +99,9 @@ lint/tmp/
 
 *.hprof
 output-metadata.json
+
+# Editors & Agents
+.vscode/
+.agent/
+.gemini/
+.history/

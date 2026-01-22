@@ -1,4 +1,5 @@
 package com.github.tvbox.osc.ui.fragment;
+
 import android.content.res.TypedArray;
 import android.content.Context;
 import android.os.Bundle;
@@ -65,8 +66,8 @@ public class GridFragment extends BaseLazyFragment {
     private boolean isTop = true;
     private View focusedView = null;
 
-    private static class GridInfo{
-        public String sortID="";
+    private static class GridInfo {
+        public String sortID = "";
         public TvRecyclerView mGridView;
         public GridAdapter gridAdapter;
         public int page = 1;
@@ -75,7 +76,7 @@ public class GridFragment extends BaseLazyFragment {
         public View focusedView = null;
     }
 
-    Stack<GridInfo> mGrids = new Stack<GridInfo>(); //ui栈
+    Stack<GridInfo> mGrids = new Stack<GridInfo>(); // ui栈
 
     public static GridFragment newInstance(MovieSort.SortData sortData) {
         return new GridFragment().setArguments(sortData);
@@ -90,7 +91,7 @@ public class GridFragment extends BaseLazyFragment {
     protected int getLayoutResID() {
         return R.layout.fragment_grid;
     }
-    
+
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -105,18 +106,18 @@ public class GridFragment extends BaseLazyFragment {
         initViewModel();
         initData();
     }
-    
+
     @Override
     public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
-        outState.putString("sortDataJson", GsonUtils.toJson(sortData));        
+        outState.putString("sortDataJson", GsonUtils.toJson(sortData));
     }
 
-    private void changeView(String id,Boolean isFolder){
-        if(isFolder){
-            this.sortData.flag =style==null?"1":"2"; // 修改sortData.flag
-        }else {
-            this.sortData.flag ="2"; // 修改sortData.flag
+    private void changeView(String id, Boolean isFolder) {
+        if (isFolder) {
+            this.sortData.flag = style == null ? "1" : "2"; // 修改sortData.flag
+        } else {
+            this.sortData.flag = "2"; // 修改sortData.flag
         }
         initView();
         this.sortData.id = id; // 修改sortData.id为新的ID
@@ -130,16 +131,21 @@ public class GridFragment extends BaseLazyFragment {
 
     // 获取当前页面UI的显示模式 ‘0’ 正常模式 '1' 文件夹模式 '2' 显示缩略图的文件夹模式
     public char getUITag() {
-        return (sortData == null || sortData.flag == null || sortData.flag.length() == 0) ? '0' : sortData.flag.charAt(0);
+        return (sortData == null || sortData.flag == null || sortData.flag.length() == 0) ? '0'
+                : sortData.flag.charAt(0);
     }
 
     // 是否允许聚合搜索 sortData.flag的第二个字符为‘1’时允许聚搜
-    public boolean enableFastSearch() {  return sortData.flag == null || sortData.flag.length() < 2 || (sortData.flag.charAt(1) == '1'); }
-    //public boolean enableFastSearch() {  return (sortData.flag == null || sortData.flag.length() < 2) ? true : (sortData.flag.charAt(1) == '1'); }
+    public boolean enableFastSearch() {
+        return sortData.flag == null || sortData.flag.length() < 2 || (sortData.flag.charAt(1) == '1');
+    }
+    // public boolean enableFastSearch() { return (sortData.flag == null ||
+    // sortData.flag.length() < 2) ? true : (sortData.flag.charAt(1) == '1'); }
 
     // 保存当前页面
     private void saveCurrentView() {
-        if (this.mGridView == null) return;
+        if (this.mGridView == null)
+            return;
         GridInfo info = new GridInfo();
         info.sortID = this.sortData.id;
         info.mGridView = this.mGridView;
@@ -153,7 +159,8 @@ public class GridFragment extends BaseLazyFragment {
 
     // 丢弃当前页面，将页面还原成上一个保存的页面
     public boolean restoreView() {
-        if (mGrids.empty()) return false;
+        if (mGrids.empty())
+            return false;
         this.showSuccess();
         ((ViewGroup) mGridView.getParent()).removeView(this.mGridView); // 重父窗口移除当前控件
         GridInfo info = mGrids.pop();// 还原上次保存的控件
@@ -165,12 +172,14 @@ public class GridFragment extends BaseLazyFragment {
         this.isLoad = info.isLoad;
         this.focusedView = info.focusedView;
         this.mGridView.setVisibility(View.VISIBLE);
-//        if(this.focusedView != null){ this.focusedView.requestFocus(); }
-        if (mGridView != null) mGridView.requestFocus();
+        // if(this.focusedView != null){ this.focusedView.requestFocus(); }
+        if (mGridView != null)
+            mGridView.requestFocus();
         return true;
     }
 
     private ImgUtil.Style style;
+
     // 更改当前页面
     private void createView() {
         this.saveCurrentView(); // 保存当前页面
@@ -180,7 +189,8 @@ public class GridFragment extends BaseLazyFragment {
             TvRecyclerView v3 = new TvRecyclerView(this.mContext);
             v3.setSpacingWithMargins(10, 10);
             v3.setLayoutParams(mGridView.getLayoutParams());
-            v3.setPadding(mGridView.getPaddingLeft(), mGridView.getPaddingTop(), mGridView.getPaddingRight(), mGridView.getPaddingBottom());
+            v3.setPadding(mGridView.getPaddingLeft(), mGridView.getPaddingTop(), mGridView.getPaddingRight(),
+                    mGridView.getPaddingBottom());
             v3.setClipToPadding(mGridView.getClipToPadding());
             ((ViewGroup) mGridView.getParent()).addView(v3);
             mGridView.setVisibility(View.GONE);
@@ -188,7 +198,7 @@ public class GridFragment extends BaseLazyFragment {
             mGridView.setVisibility(View.VISIBLE);
         }
         mGridView.setHasFixedSize(true);
-        style=ImgUtil.initStyle();
+        style = ImgUtil.initStyle();
         gridAdapter = new GridAdapter(isFolederMode(), style);
         this.page = 1;
         this.maxPage = 1;
@@ -197,11 +207,10 @@ public class GridFragment extends BaseLazyFragment {
 
     private void initView() {
         this.createView();
-        mGridView.setAdapter(gridAdapter);
         if (isFolederMode()) {
             mGridView.setLayoutManager(new V7LinearLayoutManager(this.mContext, 1, false));
         } else {
-            int spanCount = isBaseOnWidth() ? 5 : 6;
+            int spanCount = isBaseOnWidth() ? 4 : 6;
             if (style != null) {
                 spanCount = ImgUtil.spanCountByStyle(style, spanCount);
             }
@@ -211,6 +220,7 @@ public class GridFragment extends BaseLazyFragment {
                 mGridView.setLayoutManager(new V7GridLayoutManager(mContext, spanCount));
             }
         }
+        mGridView.setAdapter(gridAdapter);
 
         gridAdapter.setOnLoadMoreListener(new BaseQuickAdapter.RequestLoadMoreListener() {
             @Override
@@ -222,12 +232,14 @@ public class GridFragment extends BaseLazyFragment {
         mGridView.setOnItemListener(new TvRecyclerView.OnItemListener() {
             @Override
             public void onItemPreSelected(TvRecyclerView parent, View itemView, int position) {
-                itemView.animate().scaleX(1.0f).scaleY(1.0f).setDuration(300).setInterpolator(new BounceInterpolator()).start();
+                itemView.animate().scaleX(1.0f).scaleY(1.0f).setDuration(300).setInterpolator(new BounceInterpolator())
+                        .start();
             }
 
             @Override
             public void onItemSelected(TvRecyclerView parent, View itemView, int position) {
-                itemView.animate().scaleX(1.2f).scaleY(1.2f).setDuration(300).setInterpolator(new BounceInterpolator()).start();
+                itemView.animate().scaleX(1.2f).scaleY(1.2f).setDuration(300).setInterpolator(new BounceInterpolator())
+                        .start();
             }
 
             @Override
@@ -253,18 +265,18 @@ public class GridFragment extends BaseLazyFragment {
                     bundle.putString("id", video.id);
                     bundle.putString("sourceKey", video.sourceKey);
                     bundle.putString("title", video.name);
-                    if( video.tag !=null && (video.tag.equals("folder") || video.tag.equals("cover"))){
+                    if (video.tag != null && (video.tag.equals("folder") || video.tag.equals("cover"))) {
                         focusedView = view;
-                        if(("12".indexOf(getUITag()) != -1)){
-                            changeView(video.id,video.tag.equals("folder"));
-                        }else {
-                            changeView(video.id,false);
+                        if (("12".indexOf(getUITag()) != -1)) {
+                            changeView(video.id, video.tag.equals("folder"));
+                        } else {
+                            changeView(video.id, false);
                         }
                     } else {
                         if (video.id == null || video.id.isEmpty() || video.id.startsWith("msearch:")) {
-                            if(Hawk.get(HawkConfig.FAST_SEARCH_MODE, false) && enableFastSearch()){
+                            if (Hawk.get(HawkConfig.FAST_SEARCH_MODE, false) && enableFastSearch()) {
                                 jumpActivity(FastSearchActivity.class, bundle);
-                            }else {
+                            } else {
                                 jumpActivity(SearchActivity.class, bundle);
                             }
                         } else {
@@ -303,8 +315,9 @@ public class GridFragment extends BaseLazyFragment {
         sourceViewModel.listResult.observe(this, new Observer<AbsXml>() {
             @Override
             public void onChanged(AbsXml absXml) {
-//                if(mGridView != null) mGridView.requestFocus();
-                if (absXml != null && absXml.movie != null && absXml.movie.videoList != null && absXml.movie.videoList.size() > 0) {
+                // if(mGridView != null) mGridView.requestFocus();
+                if (absXml != null && absXml.movie != null && absXml.movie.videoList != null
+                        && absXml.movie.videoList.size() > 0) {
                     if (page == 1) {
                         showSuccess();
                         isLoad = true;
@@ -314,7 +327,7 @@ public class GridFragment extends BaseLazyFragment {
                     }
                     page++;
                     maxPage = absXml.movie.pagecount;
-                    if (page > maxPage && maxPage!=0) {
+                    if (page > maxPage && maxPage != 0) {
                         gridAdapter.loadMoreEnd();
                         gridAdapter.setEnableLoadMore(false);
                     } else {
@@ -325,7 +338,7 @@ public class GridFragment extends BaseLazyFragment {
                     if (page == 1) {
                         showEmpty();
                     }
-                    if (page > maxPage && maxPage!=0) {
+                    if (page > maxPage && maxPage != 0) {
                         Toast.makeText(getContext(), "没有更多了", Toast.LENGTH_SHORT).show();
                         gridAdapter.loadMoreEnd();
                     } else {
@@ -338,11 +351,11 @@ public class GridFragment extends BaseLazyFragment {
     }
 
     public boolean isLoad() {
-        return isLoad || !mGrids.empty(); //如果有缓存页的话也可以认为是加载了数据的
+        return isLoad || !mGrids.empty(); // 如果有缓存页的话也可以认为是加载了数据的
     }
 
     private void initData() {
-    	if (ApiConfig.get().getHomeSourceBean().getApi()==null) {
+        if (ApiConfig.get().getHomeSourceBean().getApi() == null) {
             showEmpty();
             return;
         }
@@ -354,7 +367,7 @@ public class GridFragment extends BaseLazyFragment {
     }
 
     private void toggleFilterStatus() {
-        if (sortData!=null && sortData.filters != null && !sortData.filters.isEmpty()) {
+        if (sortData != null && sortData.filters != null && !sortData.filters.isEmpty()) {
             int count = sortData.filterSelectCount();
             EventBus.getDefault().post(new RefreshEvent(RefreshEvent.TYPE_FILTER_CHANGE, count));
         }
@@ -370,16 +383,16 @@ public class GridFragment extends BaseLazyFragment {
     }
 
     public void showFilter() {
-    	if (sortData!=null && !sortData.filters.isEmpty() && gridFilterDialog == null) {
+        if (sortData != null && !sortData.filters.isEmpty() && gridFilterDialog == null) {
             gridFilterDialog = new GridFilterDialog(mContext);
-//            gridFilterDialog.setData(sortData);
-//            gridFilterDialog.setOnDismiss(new GridFilterDialog.Callback() {
-//                @Override
-//                public void change() {
-//                    page = 1;
-//                    initData();
-//                }
-//            });
+            // gridFilterDialog.setData(sortData);
+            // gridFilterDialog.setOnDismiss(new GridFilterDialog.Callback() {
+            // @Override
+            // public void change() {
+            // page = 1;
+            // initData();
+            // }
+            // });
             setFilterDialogData();
         }
         if (gridFilterDialog != null)
@@ -413,6 +426,7 @@ public class GridFragment extends BaseLazyFragment {
             adapter.setOnItemClickListener(new BaseQuickAdapter.OnItemClickListener() {
                 // 用于记录上一次选中的 view
                 View previousSelectedView = null;
+
                 @Override
                 public void onItemClick(BaseQuickAdapter adapter, View view, int position) {
                     String currentSelection = sortData.filterSelect.get(key);
@@ -435,6 +449,7 @@ public class GridFragment extends BaseLazyFragment {
                     }
                     forceRefresh();
                 }
+
                 private void updateViewStyle(View view, int color, boolean isBold) {
                     TextView valueTv = view.findViewById(R.id.filterValue);
                     valueTv.getPaint().setFakeBoldText(isBold);

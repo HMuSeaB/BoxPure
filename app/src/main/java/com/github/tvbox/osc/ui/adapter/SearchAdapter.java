@@ -14,16 +14,28 @@ import com.orhanobut.hawk.Hawk;
 
 import java.util.ArrayList;
 import me.jessyan.autosize.utils.AutoSizeUtils;
+
 public class SearchAdapter extends BaseQuickAdapter<Movie.Video, BaseViewHolder> {
     public SearchAdapter() {
-        super(Hawk.get(HawkConfig.SEARCH_VIEW, 0) == 0 ? R.layout.item_search_lite : R.layout.item_search, new ArrayList<>());
+        super(isMobile() || Hawk.get(HawkConfig.SEARCH_VIEW, 0) == 1 ? R.layout.item_search : R.layout.item_search_lite,
+                new ArrayList<>());
+    }
+
+    private static boolean isMobile() {
+        try {
+            return com.github.tvbox.osc.base.App.getInstance().getResources().getBoolean(R.bool.is_mobile);
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     @Override
     protected void convert(BaseViewHolder helper, Movie.Video item) {
         // lite
-        if (Hawk.get(HawkConfig.SEARCH_VIEW, 0) == 0) {
-            helper.setText(R.id.tvName, String.format("%s  %s %s %s", ApiConfig.get().getSource(item.sourceKey).getName(), item.name, item.type == null ? "" : item.type, item.note == null ? "" : item.note));
+        if (!isMobile() && Hawk.get(HawkConfig.SEARCH_VIEW, 0) == 0) {
+            helper.setText(R.id.tvName,
+                    String.format("%s  %s %s %s", ApiConfig.get().getSource(item.sourceKey).getName(), item.name,
+                            item.type == null ? "" : item.type, item.note == null ? "" : item.note));
         } else {// with preview
             helper.setText(R.id.tvName, item.name);
             helper.setText(R.id.tvSite, ApiConfig.get().getSource(item.sourceKey).getName());

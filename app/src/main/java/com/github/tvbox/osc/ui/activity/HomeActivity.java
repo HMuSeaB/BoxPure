@@ -37,6 +37,13 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager.widget.ViewPager;
 
+import com.google.android.material.bottomnavigation.BottomNavigationView;
+import android.view.MenuItem;
+import com.github.tvbox.osc.ui.activity.HistoryActivity;
+import com.github.tvbox.osc.ui.activity.LivePlayActivity;
+import com.github.tvbox.osc.ui.activity.SettingActivity;
+import com.github.tvbox.osc.ui.activity.DetailActivity;
+
 import com.github.tvbox.osc.R;
 import com.github.tvbox.osc.api.ApiConfig;
 import com.github.tvbox.osc.base.App;
@@ -115,13 +122,14 @@ public class HomeActivity extends BaseActivity {
     private final Handler mHandler = new Handler();
     private long mExitTime = 0;
     private final Runnable mRunnable = new Runnable() {
-        @SuppressLint({"DefaultLocale", "SetTextI18n"})
+        @SuppressLint({ "DefaultLocale", "SetTextI18n" })
         @Override
         public void run() {
             Date date = new Date();
             @SuppressLint("SimpleDateFormat")
-			//修改时间分隔符
-            SimpleDateFormat timeFormat = new SimpleDateFormat(getString(R.string.hm_date1) + " | " + getString(R.string.hm_date2));
+            // 修改时间分隔符
+            SimpleDateFormat timeFormat = new SimpleDateFormat(
+                    getString(R.string.hm_date1) + " | " + getString(R.string.hm_date2));
             tvDate.setText(timeFormat.format(date));
             mHandler.postDelayed(this, 1000);
         }
@@ -188,7 +196,7 @@ public class HomeActivity extends BaseActivity {
         });
         this.mGridView.setOnItemListener(new TvRecyclerView.OnItemListener() {
             public void onItemPreSelected(TvRecyclerView tvRecyclerView, View view, int position) {
-                if (view != null && !HomeActivity.this.isDownOrUp) {
+                if (view != null && !HomeActivity.this.isDownOrUp && !isMobile()) {
                     view.animate().scaleX(1.0f).scaleY(1.0f).setDuration(250).start();
                     TextView textView = view.findViewById(R.id.tvTitle);
                     textView.getPaint().setFakeBoldText(false);
@@ -203,13 +211,17 @@ public class HomeActivity extends BaseActivity {
                     HomeActivity.this.currentView = view;
                     HomeActivity.this.isDownOrUp = false;
                     HomeActivity.this.sortChange = true;
-                    view.animate().scaleX(1.1f).scaleY(1.1f).setInterpolator(new BounceInterpolator()).setDuration(250).start();
+                    if (!isMobile()) {
+                        view.animate().scaleX(1.1f).scaleY(1.1f).setInterpolator(new BounceInterpolator())
+                                .setDuration(250)
+                                .start();
+                    }
                     TextView textView = view.findViewById(R.id.tvTitle);
                     textView.getPaint().setFakeBoldText(true);
                     textView.setTextColor(HomeActivity.this.getResources().getColor(R.color.color_FFFFFF));
                     textView.invalidate();
-//                    if (!sortAdapter.getItem(position).filters.isEmpty())
-//                        view.findViewById(R.id.tvFilter).setVisibility(View.VISIBLE);
+                    // if (!sortAdapter.getItem(position).filters.isEmpty())
+                    // view.findViewById(R.id.tvFilter).setVisibility(View.VISIBLE);
                     if (position == -1) {
                         position = 0;
                         HomeActivity.this.mGridView.setSelection(0);
@@ -227,16 +239,105 @@ public class HomeActivity extends BaseActivity {
 
             @Override
             public void onItemClick(TvRecyclerView parent, View itemView, int position) {
-                if (itemView != null && currentSelected == position) {
-                    BaseLazyFragment baseLazyFragment = fragments.get(currentSelected);
-                    if ((baseLazyFragment instanceof GridFragment) && !sortAdapter.getItem(position).filters.isEmpty()) {// 弹出筛选
-                        ((GridFragment) baseLazyFragment).showFilter();
-                    } else if (baseLazyFragment instanceof UserFragment) {
-                        showSiteSwitch();
+                if (itemView != null) {
+                    if (isMobile()) {
+                        if (currentSelected != position) {
+                            // Update Selection Manually for Mobile
+                            try {
+                                if (currentView != null) {
+                                    currentView.animate().scaleX(1.0f).scaleY(1.0f).setDuration(250).start();
+                                    TextView textView = currentView.findViewById(R.id.tvTitle);
+                                    if (textView != null) {
+                                        textView.getPaint().setFakeBoldText(false);
+                                        textView.setTextColor(
+                                                HomeActivity.this.getResources().getColor(R.color.color_FFFFFF_70));
+                                        textView.invalidate();
+                                    }
+                                    View filterView = currentView.findViewById(R.id.tvFilter);
+                                    if (filterView != null) {
+                                        filterView.setVisibility(View.GONE);
+                                    }
+                                }
+
+                                currentView = itemView;
+                                sortFocused = position;
+                                sortChange = true;
+
+                                itemView.animate().scaleX(1.1f).scaleY(1.1f).setInterpolator(new BounceInterpolator())
+                                        .setDuration(250).start();
+                                TextView textView = itemView.findViewById(R.id.tvTitle);
+                                if (textView != null) {
+                                    textView.getPaint().setFakeBoldText(true);
+                                    textView.setTextColor(
+                                            HomeActivity.this.getResources().getColor(R.color.color_FFFFFF));
+                                    textView.invalidate();
+                                }
+
+                                MovieSort.SortData sortData = sortAdapter.getItem(position);
+                                if (null != sortData && !sortData.filters.isEmpty()) {
+                                    showFilterIcon(sortData.filterSelectCount());
+                                }
+
+                                mHandler.removeCallbacks(mDataRunnable);
+                                mHandler.postDelayed(mDataRunnable, 200);
+
+                                mGridView.setSelection(position);
+                            } catch (Exception e) {
+                                e.printStackTrace();
+                            }
+                            return;
+                        }
+                    }
+                    if (currentSelected == position) {
+                        BaseLazyFragment baseLazyFragment = fragments.get(currentSelected);
+                        if ((baseLazyFragment instanceof GridFragment)
+                                && !sortAdapter.getItem(position).filters.isEmpty()) {// 弹出筛选
+                            ((GridFragment) baseLazyFragment).showFilter();
+                        }
                     }
                 }
             }
         });
+        if (isMobile()) {
+            BottomNavigationView bottomNav = findViewById(R.id.bottomNav);
+            if (bottomNav != null) {
+                bottomNav.setOnNavigationItemSelectedListener(
+                        new BottomNavigationView.OnNavigationItemSelectedListener() {
+                            @Override
+                            public boolean onNavigationItemSelected(@NonNull MenuItem item) {
+                                int id = item.getItemId();
+                                if (id == R.id.nav_home) {
+                                    mGridView.setSelection(0);
+                                    return true;
+                                } else if (id == R.id.nav_live) {
+                                    try {
+                                        boolean found = false;
+                                        for (int i = 0; i < sortAdapter.getItemCount(); i++) {
+                                            if (sortAdapter.getItem(i).name.contains("直播")) {
+                                                mGridView.setSelection(i);
+                                                found = true;
+                                                break;
+                                            }
+                                        }
+                                        if (!found)
+                                            jumpActivity(LivePlayActivity.class);
+                                    } catch (Exception e) {
+                                        jumpActivity(LivePlayActivity.class);
+                                    }
+                                    return true;
+                                } else if (id == R.id.nav_history) {
+                                    jumpActivity(HistoryActivity.class);
+                                    return true;
+                                } else if (id == R.id.nav_mine) {
+                                    jumpActivity(SettingActivity.class);
+                                    return true;
+                                }
+                                return false;
+                            }
+                        });
+            }
+        }
+
         this.mGridView.setOnInBorderKeyEventListener(new TvRecyclerView.OnInBorderKeyEventListener() {
             public boolean onInBorderKeyEvent(int direction, View view) {
                 if (direction == View.FOCUS_UP) {
@@ -255,35 +356,12 @@ public class HomeActivity extends BaseActivity {
                 return !((GridFragment) baseLazyFragment).isLoad();
             }
         });
-        // Button : TVBOX >> Delete Cache / Longclick to Refresh Source --
+        // Button : TVBOX >> Click to Switch Site Source --
         tvName.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 FastClickCheckUtil.check(v);
-                File dir = getCacheDir();
-                FileUtils.recursiveDelete(dir);
-                dir = getExternalCacheDir();
-                FileUtils.recursiveDelete(dir);
-                Toast.makeText(HomeActivity.this, getString(R.string.hm_cache_del), Toast.LENGTH_SHORT).show();
-                if(dataInitOk && jarInitOk){
-                    String cspCachePath = FileUtils.getFilePath()+"/csp/";
-                    String jar=ApiConfig.get().getHomeSourceBean().getJar();
-                    String jarUrl=!jar.isEmpty()?jar:ApiConfig.get().getSpider();
-                    File cspCacheDir = new File(cspCachePath + MD5.string2MD5(jarUrl)+".jar");
-                    if (!cspCacheDir.exists()){
-                        reloadHome();
-                        return;
-                    }
-                    new Thread(() -> {
-                        try {
-                            FileUtils.deleteFile(cspCacheDir);
-                            ApiConfig.get().clearJarLoader();
-                            reloadHome();
-                        } catch (Exception e) {
-                            e.printStackTrace();
-                        }
-                    }).start();
-                }
+                showSiteSwitch();
             }
         });
         tvName.setOnLongClickListener(new View.OnLongClickListener() {
@@ -299,7 +377,7 @@ public class HomeActivity extends BaseActivity {
             public void onClick(View view) {
                 try {
                     startActivity(new Intent(Settings.ACTION_WIFI_SETTINGS));
-                }catch (Exception ignored){
+                } catch (Exception ignored) {
                 }
             }
         });
@@ -349,7 +427,8 @@ public class HomeActivity extends BaseActivity {
         tvMenu.setOnLongClickListener(new View.OnLongClickListener() {
             @Override
             public boolean onLongClick(View view) {
-                startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getPackageName(), null)));
+                startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.fromParts("package", getPackageName(), null)));
                 return true;
             }
         });
@@ -361,17 +440,48 @@ public class HomeActivity extends BaseActivity {
             }
         });
         setLoadSir(this.contentLayout);
-        //mHandler.postDelayed(mFindFocus, 250);
+
+        // Mobile Specific Logic
+        if (isMobile()) {
+            // Force Search Button Visible
+            tvFind.setVisibility(View.VISIBLE);
+
+            // Network Drive Card Listener
+            View cardDrive = findViewById(R.id.cardDrive);
+            if (cardDrive != null) {
+                cardDrive.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        jumpActivity(DriveActivity.class); // Or relevant activity/fragment logic
+                    }
+                });
+            }
+            // tvName click is now showSiteSwitch(), also works on mobile
+        }
+
+        // mHandler.postDelayed(mFindFocus, 250);
     }
-    //站点切换
+
+    private boolean isMobile() {
+        // Simple check if we are in mobile layout/flavor context or check resources
+        // Ideally we check BuildConfig.FLAVOR but simpler to check via resource unique
+        // to mobile
+        // or just rely on this code running in the common activity.
+        // Since this is shared code, I should use a safe check.
+        // Checking if cardDrive exists is a good proxy for mobile layout.
+        return findViewById(R.id.cardDrive) != null;
+    }
+
+    // 站点切换
     public static void homeRecf() {
         int homeRec = Hawk.get(HawkConfig.HOME_REC, -1);
         int limit = 2;
-        if (homeRec == limit) homeRec = -1;
+        if (homeRec == limit)
+            homeRec = -1;
         homeRec++;
         Hawk.put(HawkConfig.HOME_REC, homeRec);
     }
-    
+
     public static boolean reHome(Context appContext) {
         Intent intent = new Intent(appContext, HomeActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK);
@@ -382,7 +492,8 @@ public class HomeActivity extends BaseActivity {
         return true;
     }
 
-    private boolean skipNextUpdate = false;	
+    private boolean skipNextUpdate = false;
+
     private void initViewModel() {
         sourceViewModel = new ViewModelProvider(this).get(SourceViewModel.class);
         sourceViewModel.sortResult.observe(this, new Observer<AbsSortXml>() {
@@ -394,16 +505,19 @@ public class HomeActivity extends BaseActivity {
                 }
                 showSuccess();
                 if (absXml != null && absXml.classes != null && absXml.classes.sortList != null) {
-                    sortAdapter.setNewData(DefaultConfig.adjustSort(ApiConfig.get().getHomeSourceBean().getKey(), absXml.classes.sortList, true));
+                    sortAdapter.setNewData(DefaultConfig.adjustSort(ApiConfig.get().getHomeSourceBean().getKey(),
+                            absXml.classes.sortList, true));
                 } else {
-                    sortAdapter.setNewData(DefaultConfig.adjustSort(ApiConfig.get().getHomeSourceBean().getKey(), new ArrayList<>(), true));
+                    sortAdapter.setNewData(DefaultConfig.adjustSort(ApiConfig.get().getHomeSourceBean().getKey(),
+                            new ArrayList<>(), true));
                 }
                 initViewPager(absXml);
                 // takagen99 : Switch to show / hide source title
                 SourceBean home = ApiConfig.get().getHomeSourceBean();
                 if (HomeShow) {
-                    if (home != null && home.getName() != null && !home.getName().isEmpty()) tvName.setText(home.getName());
-                        tvName.clearAnimation();
+                    if (home != null && home.getName() != null && !home.getName().isEmpty())
+                        tvName.setText(home.getName());
+                    tvName.clearAnimation();
                 }
             }
         });
@@ -417,8 +531,7 @@ public class HomeActivity extends BaseActivity {
 
     // takagen99 : Check if network is available
     boolean isNetworkAvailable() {
-        ConnectivityManager cm
-                = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+        ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
         NetworkInfo activeNetworkInfo = cm.getActiveNetworkInfo();
         return activeNetworkInfo != null && activeNetworkInfo.isConnectedOrConnecting();
     }
@@ -452,51 +565,54 @@ public class HomeActivity extends BaseActivity {
             } else {
                 LOG.e("无");
             }
-            if (Hawk.get(HawkConfig.HOME_DEFAULT_SHOW, false)) {
-                jumpActivity(LivePlayActivity.class);
-            }         
+            // if (Hawk.get(HawkConfig.HOME_DEFAULT_SHOW, false)) {
+            // jumpActivity(LivePlayActivity.class);
+            // }
             return;
         }
         tvNameAnimation();
         showLoading();
         if (dataInitOk && !jarInitOk) {
             if (!ApiConfig.get().getSpider().isEmpty()) {
-                ApiConfig.get().loadJar(useCacheConfig, ApiConfig.get().getSpider(), new ApiConfig.LoadConfigCallback() {
-                    @Override
-                    public void success() {
-                        jarInitOk = true;
-                        mHandler.postDelayed(new Runnable() {
+                ApiConfig.get().loadJar(useCacheConfig, ApiConfig.get().getSpider(),
+                        new ApiConfig.LoadConfigCallback() {
                             @Override
-                            public void run() {
-                                if (!useCacheConfig) {
-                                    Toast.makeText(HomeActivity.this, getString(R.string.hm_ok), Toast.LENGTH_SHORT).show();
-                                }
-                                initData();
+                            public void success() {
+                                jarInitOk = true;
+                                mHandler.postDelayed(new Runnable() {
+                                    @Override
+                                    public void run() {
+                                        if (!useCacheConfig) {
+                                            Toast.makeText(HomeActivity.this, getString(R.string.hm_ok),
+                                                    Toast.LENGTH_SHORT).show();
+                                        }
+                                        initData();
+                                    }
+                                }, 50);
                             }
-                        }, 50);
-                    }
 
-                    @Override
-                    public void retry() {
-
-                    }
-
-                    @Override
-                    public void error(String msg) {
-                        jarInitOk = true;
-                        dataInitOk = true;
-                        mHandler.postDelayed(new Runnable() {
                             @Override
-                            public void run() {
-                                if ("".equals(msg))
-                                    Toast.makeText(HomeActivity.this, getString(R.string.hm_notok), Toast.LENGTH_SHORT).show();
-                                else
-                                    Toast.makeText(HomeActivity.this, msg, Toast.LENGTH_SHORT).show();
-                                initData();
+                            public void retry() {
+
                             }
-                        },50);
-                    }
-                });
+
+                            @Override
+                            public void error(String msg) {
+                                jarInitOk = true;
+                                dataInitOk = true;
+                                mHandler.postDelayed(new Runnable() {
+                                    @Override
+                                    public void run() {
+                                        if ("".equals(msg))
+                                            Toast.makeText(HomeActivity.this, getString(R.string.hm_notok),
+                                                    Toast.LENGTH_SHORT).show();
+                                        else
+                                            Toast.makeText(HomeActivity.this, msg, Toast.LENGTH_SHORT).show();
+                                        initData();
+                                    }
+                                }, 50);
+                            }
+                        });
             }
             return;
         }
@@ -544,44 +660,45 @@ public class HomeActivity extends BaseActivity {
                     @Override
                     public void run() {
                         if (dialog == null)
-                            dialog = new TipDialog(HomeActivity.this, msg, getString(R.string.hm_retry), getString(R.string.hm_cancel), new TipDialog.OnListener() {
-                                @Override
-                                public void left() {
-                                    mHandler.post(new Runnable() {
+                            dialog = new TipDialog(HomeActivity.this, msg, getString(R.string.hm_retry),
+                                    getString(R.string.hm_cancel), new TipDialog.OnListener() {
                                         @Override
-                                        public void run() {
-                                            initData();
-                                            dialog.hide();
+                                        public void left() {
+                                            mHandler.post(new Runnable() {
+                                                @Override
+                                                public void run() {
+                                                    initData();
+                                                    dialog.hide();
+                                                }
+                                            });
                                         }
-                                    });
-                                }
 
-                                @Override
-                                public void right() {
-                                    dataInitOk = true;
-                                    jarInitOk = true;
-                                    mHandler.post(new Runnable() {
                                         @Override
-                                        public void run() {
-                                            initData();
-                                            dialog.hide();
+                                        public void right() {
+                                            dataInitOk = true;
+                                            jarInitOk = true;
+                                            mHandler.post(new Runnable() {
+                                                @Override
+                                                public void run() {
+                                                    initData();
+                                                    dialog.hide();
+                                                }
+                                            });
                                         }
-                                    });
-                                }
 
-                                @Override
-                                public void cancel() {
-                                    dataInitOk = true;
-                                    jarInitOk = true;
-                                    mHandler.post(new Runnable() {
                                         @Override
-                                        public void run() {
-                                            initData();
-                                            dialog.hide();
+                                        public void cancel() {
+                                            dataInitOk = true;
+                                            jarInitOk = true;
+                                            mHandler.post(new Runnable() {
+                                                @Override
+                                                public void run() {
+                                                    initData();
+                                                    dialog.hide();
+                                                }
+                                            });
                                         }
                                     });
-                                }
-                            });
                         if (!dialog.isShowing())
                             dialog.show();
                     }
@@ -594,7 +711,8 @@ public class HomeActivity extends BaseActivity {
         if (sortAdapter.getData().size() > 0) {
             for (MovieSort.SortData data : sortAdapter.getData()) {
                 if (data.id.equals("my0")) {
-                    if (Hawk.get(HawkConfig.HOME_REC, 0) == 1 && absXml != null && absXml.videoList != null && absXml.videoList.size() > 0) {
+                    if (Hawk.get(HawkConfig.HOME_REC, 0) == 1 && absXml != null && absXml.videoList != null
+                            && absXml.videoList.size() > 0) {
                         fragments.add(UserFragment.newInstance(absXml.videoList));
                     } else {
                         fragments.add(UserFragment.newInstance(null));
@@ -620,8 +738,8 @@ public class HomeActivity extends BaseActivity {
 
     @Override
     public void onBackPressed() {
-        //打断加载
-        if(isLoading()){
+        // 打断加载
+        if (isLoading()) {
             refreshEmpty();
             return;
         }
@@ -696,7 +814,9 @@ public class HomeActivity extends BaseActivity {
         }
 
         // takagen99: Icon Placement
-        if (Hawk.get(HawkConfig.HOME_SEARCH_POSITION, true)) {
+        if (isMobile()) {
+            tvFind.setVisibility(View.VISIBLE);
+        } else if (Hawk.get(HawkConfig.HOME_SEARCH_POSITION, true)) {
             tvFind.setVisibility(View.VISIBLE);
         } else {
             tvFind.setVisibility(View.GONE);
@@ -727,7 +847,7 @@ public class HomeActivity extends BaseActivity {
             }
         } else if (event.type == RefreshEvent.TYPE_FILTER_CHANGE) {
             if (currentView != null) {
-//                showFilterIcon((int) event.obj);
+                // showFilterIcon((int) event.obj);
             }
         }
     }
@@ -747,7 +867,7 @@ public class HomeActivity extends BaseActivity {
                 if (sortFocused != currentSelected) {
                     currentSelected = sortFocused;
                     mViewPager.setCurrentItem(sortFocused, false);
-                    changeTop(sortFocused != 0);
+                    // changeTop(sortFocused != 0);
                 }
             }
         }
@@ -761,11 +881,11 @@ public class HomeActivity extends BaseActivity {
             if (event.getKeyCode() == KeyEvent.KEYCODE_MENU) {
                 showSiteSwitch();
             }
-//            if (event.getKeyCode() == KeyEvent.KEYCODE_DPAD_DOWN) {
-//                if () {
-//
-//                }
-//            }
+            // if (event.getKeyCode() == KeyEvent.KEYCODE_DPAD_DOWN) {
+            // if () {
+            //
+            // }
+            // }
         } else if (event.getAction() == KeyEvent.ACTION_UP) {
 
         }
@@ -801,8 +921,8 @@ public class HomeActivity extends BaseActivity {
         // Hide Top =======================================================
         if (hide && topHide == 0) {
             animatorSet.playTogether(ObjectAnimator.ofObject(viewObj, "marginTop", new IntEvaluator(),
-                            Integer.valueOf(AutoSizeUtils.mm2px(this.mContext, 20.0f)),
-                            Integer.valueOf(AutoSizeUtils.mm2px(this.mContext, 0.0f))),
+                    Integer.valueOf(AutoSizeUtils.mm2px(this.mContext, 20.0f)),
+                    Integer.valueOf(AutoSizeUtils.mm2px(this.mContext, 0.0f))),
                     ObjectAnimator.ofObject(viewObj, "height", new IntEvaluator(),
                             Integer.valueOf(AutoSizeUtils.mm2px(this.mContext, 50.0f)),
                             Integer.valueOf(AutoSizeUtils.mm2px(this.mContext, 1.0f))),
@@ -820,8 +940,8 @@ public class HomeActivity extends BaseActivity {
         // Show Top =======================================================
         if (!hide && topHide == 1) {
             animatorSet.playTogether(ObjectAnimator.ofObject(viewObj, "marginTop", new IntEvaluator(),
-                            Integer.valueOf(AutoSizeUtils.mm2px(this.mContext, 0.0f)),
-                            Integer.valueOf(AutoSizeUtils.mm2px(this.mContext, 20.0f))),
+                    Integer.valueOf(AutoSizeUtils.mm2px(this.mContext, 0.0f)),
+                    Integer.valueOf(AutoSizeUtils.mm2px(this.mContext, 20.0f))),
                     ObjectAnimator.ofObject(viewObj, "height", new IntEvaluator(),
                             Integer.valueOf(AutoSizeUtils.mm2px(this.mContext, 1.0f)),
                             Integer.valueOf(AutoSizeUtils.mm2px(this.mContext, 50.0f))),
@@ -849,15 +969,18 @@ public class HomeActivity extends BaseActivity {
     void showSiteSwitch() {
         List<SourceBean> sites = new ArrayList<>();
         for (SourceBean sb : ApiConfig.get().getSourceBeanList()) {
-            if (sb.getHide() == 0) sites.add(sb);
+            if (sb.getHide() == 0)
+                sites.add(sb);
         }
         if (sites.size() > 0) {
             SelectDialog<SourceBean> dialog = new SelectDialog<>(HomeActivity.this);
 
             // Multi Column Selection
             int spanCount = (int) Math.floor(sites.size() / 10);
-            if (spanCount <= 1) spanCount = 1;
-            if (spanCount >= 3) spanCount = 3;
+            if (spanCount <= 1)
+                spanCount = 1;
+            if (spanCount >= 3)
+                spanCount = 3;
 
             TvRecyclerView tvRecyclerView = dialog.findViewById(R.id.list);
             tvRecyclerView.setLayoutManager(new V7GridLayoutManager(dialog.getContext(), spanCount));
@@ -881,26 +1004,29 @@ public class HomeActivity extends BaseActivity {
                 }
             }, new DiffUtil.ItemCallback<SourceBean>() {
                 @Override
-                public boolean areItemsTheSame(@NonNull @NotNull SourceBean oldItem, @NonNull @NotNull SourceBean newItem) {
+                public boolean areItemsTheSame(@NonNull @NotNull SourceBean oldItem,
+                        @NonNull @NotNull SourceBean newItem) {
                     return oldItem == newItem;
                 }
 
                 @Override
-                public boolean areContentsTheSame(@NonNull @NotNull SourceBean oldItem, @NonNull @NotNull SourceBean newItem) {
+                public boolean areContentsTheSame(@NonNull @NotNull SourceBean oldItem,
+                        @NonNull @NotNull SourceBean newItem) {
                     return oldItem.getKey().equals(newItem.getKey());
                 }
             }, sites, sites.indexOf(ApiConfig.get().getHomeSourceBean()));
             dialog.setOnDismissListener(new DialogInterface.OnDismissListener() {
                 @Override
                 public void onDismiss(DialogInterface dialog) {
-//                    if (homeSourceKey != null && !homeSourceKey.equals(Hawk.get(HawkConfig.HOME_API, ""))) {
-//                        Intent intent = new Intent(getApplicationContext(), HomeActivity.class);
-//                        intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK);
-//                        Bundle bundle = new Bundle();
-//                        bundle.putBoolean("useCache", true);
-//                        intent.putExtras(bundle);
-//                        HomeActivity.this.startActivity(intent);
-//                    }
+                    // if (homeSourceKey != null &&
+                    // !homeSourceKey.equals(Hawk.get(HawkConfig.HOME_API, ""))) {
+                    // Intent intent = new Intent(getApplicationContext(), HomeActivity.class);
+                    // intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    // Bundle bundle = new Bundle();
+                    // bundle.putBoolean("useCache", true);
+                    // intent.putExtras(bundle);
+                    // HomeActivity.this.startActivity(intent);
+                    // }
                 }
             });
             dialog.show();
@@ -917,15 +1043,15 @@ public class HomeActivity extends BaseActivity {
     }
 
     private void refreshEmpty() {
-        skipNextUpdate=true;
+        skipNextUpdate = true;
         showSuccess();
-        sortAdapter.setNewData(DefaultConfig.adjustSort(ApiConfig.get().getHomeSourceBean().getKey(), new ArrayList<>(), true));
+        sortAdapter.setNewData(
+                DefaultConfig.adjustSort(ApiConfig.get().getHomeSourceBean().getKey(), new ArrayList<>(), true));
         initViewPager(null);
         tvName.clearAnimation();
     }
 
-    private void tvNameAnimation()
-    {
+    private void tvNameAnimation() {
         AlphaAnimation blinkAnimation = new AlphaAnimation(0.0f, 1.0f);
         blinkAnimation.setDuration(500);
         blinkAnimation.setStartOffset(20);
@@ -933,13 +1059,14 @@ public class HomeActivity extends BaseActivity {
         blinkAnimation.setRepeatCount(Animation.INFINITE);
         tvName.startAnimation(blinkAnimation);
     }
-//    public void onClick(View v) {
-//        FastClickCheckUtil.check(v);
-//        if (v.getId() == R.id.tvFind) {
-//            jumpActivity(SearchActivity.class);
-//        } else if (v.getId() == R.id.tvMenu) {
-//            jumpActivity(SettingActivity.class);
-//        }
-//    }
+
+    // public void onClick(View v) {
+    // FastClickCheckUtil.check(v);
+    // if (v.getId() == R.id.tvFind) {
+    // jumpActivity(SearchActivity.class);
+    // } else if (v.getId() == R.id.tvMenu) {
+    // jumpActivity(SettingActivity.class);
+    // }
+    // }
 
 }

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 移动端专属菜单 ID (用于 R.java 编译兼容) -->
+    <item name="nav_home" type="id" />
+    <item name="nav_live" type="id" />
+    <item name="nav_history" type="id" />
+    <item name="nav_mine" type="id" />
+    
+    <!-- 移动端专属布局 ID -->
+    <item name="cardDrive" type="id" />
+    <item name="mGridViewSource" type="id" />
+    <item name="tvResultsTitle" type="id" />
+    <item name="mHotSearch_text" type="id" />
+    <item name="search_tips" type="id" />
+    <item name="tv_history" type="id" />
+    <item name="mGridViewWord" type="id" />
+    <item name="bottomNav" type="id" />
+    <item name="btnSourceSelector" type="id" />
+</resources>

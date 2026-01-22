@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mobile User Fragment - Simplified (Quick buttons hidden, using bottom nav) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:orientation="vertical"
+    android:paddingHorizontal="12dp"
+    android:paddingBottom="8dp">
+
+    <!-- Hidden Quick Buttons Container (for Java compatibility) -->
+    <LinearLayout
+        android:id="@+id/tvUserHome"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone"
+        android:orientation="horizontal">
+
+        <LinearLayout android:id="@+id/tvHistory" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone">
+            <ImageView android:id="@+id/hm_history" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/tvLive" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone">
+            <ImageView android:id="@+id/hm_live" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/tvSearch" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone">
+            <ImageView android:id="@+id/hm_search" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/tvFavorite" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone">
+            <ImageView android:id="@+id/hm_fav" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/tvPush" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone">
+            <ImageView android:id="@+id/hm_push" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/tvDrive" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone">
+            <ImageView android:id="@+id/hm_drive" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/tvSetting" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone">
+            <ImageView android:id="@+id/hm_settings" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone"/>
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Content Grid (Multi-row layout) -->
+    <com.owen.tvrecyclerview.widget.TvRecyclerView
+        android:id="@+id/tvHotListForGrid"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:descendantFocusability="afterDescendants"
+        android:paddingTop="8dp"
+        android:paddingBottom="16dp"
+        android:tag="tvHotListForGrid"
+        android:visibility="gone"
+        app:tv_horizontalSpacingWithMargins="8dp"
+        app:tv_layoutManager="V7GridLayoutManager"
+        app:tv_selectedItemIsCentered="true"
+        app:tv_verticalSpacingWithMargins="12dp" />
+
+    <!-- Content Line (Single-row layout) -->
+    <com.owen.tvrecyclerview.widget.TvRecyclerView
+        android:id="@+id/tvHotListForLine"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:orientation="horizontal"
+        android:paddingTop="8dp"
+        android:paddingBottom="16dp"
+        android:tag="tvHotListForLine"
+        app:tv_horizontalSpacingWithMargins="8dp"
+        app:tv_layoutManager="V7LinearLayoutManager"
+        app:tv_selectedItemIsCentered="true"
+        app:tv_verticalSpacingWithMargins="12dp" />
+
+</LinearLayout>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Primary Button - Neon Gradient (Cyan → Purple) -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Gradient fill -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:startColor="#00C8F8"
+                android:endColor="#BB86FC"
+                android:angle="90" />
+            <corners android:radius="10dp" />
+        </shape>
+    </item>
+</layer-list>

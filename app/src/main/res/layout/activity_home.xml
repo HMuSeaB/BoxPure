@@ -165,4 +165,8 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
     </LinearLayout>
+
+    <!-- Stub views for mobile-specific IDs (required for R.java compilation) -->
+    <View android:id="@+id/bottomNav" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+    
 </androidx.constraintlayout.widget.ConstraintLayout>

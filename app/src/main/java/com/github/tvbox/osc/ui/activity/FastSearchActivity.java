@@ -73,7 +73,7 @@ public class FastSearchActivity extends BaseActivity {
     private String searchTitle = "";
     private HashMap<String, String> spNames;
     private boolean isFilterMode = false;
-    private String searchFilterKey = "";    // 过滤的key
+    private String searchFilterKey = ""; // 过滤的key
     private HashMap<String, ArrayList<Movie.Video>> resultVods; // 搜索结果
     private int finishedCount = 0;
     private final List<String> quickSearchWord = new ArrayList<>();
@@ -87,7 +87,8 @@ public class FastSearchActivity extends BaseActivity {
                     spListAdapter.onLostFocus(itemView);
                 } else {
                     int ret = spListAdapter.onSetFocus(itemView);
-                    if (ret < 0) return;
+                    if (ret < 0)
+                        return;
                     TextView v = (TextView) itemView;
                     String sb = v.getText().toString();
                     filterResult(sb);
@@ -141,24 +142,28 @@ public class FastSearchActivity extends BaseActivity {
         spListAdapter = new FastListAdapter();
         mGridViewWord.setAdapter(spListAdapter);
 
-//        mGridViewWord.setFocusable(true);
-//        mGridViewWord.setOnFocusChangeListener(new View.OnFocusChangeListener() {
-//            @Override
-//            public void onFocusChange(View itemView, boolean hasFocus) {}
-//        });
+        // mGridViewWord.setFocusable(true);
+        // mGridViewWord.setOnFocusChangeListener(new View.OnFocusChangeListener() {
+        // @Override
+        // public void onFocusChange(View itemView, boolean hasFocus) {}
+        // });
 
         mGridViewWord.addOnChildAttachStateChangeListener(new RecyclerView.OnChildAttachStateChangeListener() {
             @Override
             public void onChildViewAttachedToWindow(@NonNull View child) {
                 child.setFocusable(true);
                 child.setOnFocusChangeListener(focusChangeListener);
-                TextView t = (TextView) child;
-                if (t.getText() == getString(R.string.fs_show_all)) {
-                    t.requestFocus();
+                // Handle both old (TextView root) and new (LinearLayout root) layouts
+                TextView t = null;
+                if (child instanceof TextView) {
+                    t = (TextView) child;
+                } else {
+                    t = child.findViewById(R.id.tvName);
                 }
-//                if (child.isFocusable() && null == child.getOnFocusChangeListener()) {
-//                    child.setOnFocusChangeListener(focusChangeListener);
-//                }
+                if (t != null && t.getText() != null
+                        && t.getText().toString().equals(getString(R.string.fs_show_all))) {
+                    child.requestFocus();
+                }
             }
 
             @Override
@@ -178,12 +183,14 @@ public class FastSearchActivity extends BaseActivity {
         mGridView.setOnItemListener(new TvRecyclerView.OnItemListener() {
             @Override
             public void onItemPreSelected(TvRecyclerView parent, View itemView, int position) {
-                itemView.animate().scaleX(1.0f).scaleY(1.0f).setDuration(300).setInterpolator(new BounceInterpolator()).start();
+                itemView.animate().scaleX(1.0f).scaleY(1.0f).setDuration(300).setInterpolator(new BounceInterpolator())
+                        .start();
             }
 
             @Override
             public void onItemSelected(TvRecyclerView parent, View itemView, int position) {
-                itemView.animate().scaleX(1.2f).scaleY(1.2f).setDuration(300).setInterpolator(new BounceInterpolator()).start();
+                itemView.animate().scaleX(1.2f).scaleY(1.2f).setDuration(300).setInterpolator(new BounceInterpolator())
+                        .start();
             }
 
             @Override
@@ -261,6 +268,17 @@ public class FastSearchActivity extends BaseActivity {
             }
         });
         searchWordAdapter.setNewData(new ArrayList<>());
+
+        initSourceDialog();
+        View btnSource = findViewById(R.id.btnSourceSelector);
+        if (btnSource != null) {
+            btnSource.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    showSourceDialog();
+                }
+            });
+        }
     }
 
     private void initViewModel() {
@@ -274,9 +292,11 @@ public class FastSearchActivity extends BaseActivity {
             return;
         }
         String key = spNames.get(spName);
-        if (key.isEmpty()) return;
+        if (key == null || key.isEmpty())
+            return;
 
-        if (searchFilterKey == key) return;
+        if (searchFilterKey == key)
+            return;
         searchFilterKey = key;
 
         List<Movie.Video> list = resultVods.get(key);
@@ -286,9 +306,11 @@ public class FastSearchActivity extends BaseActivity {
     }
 
     private void fenci() {
-        if (!quickSearchWord.isEmpty()) return; // 如果经有分词了，不再进行二次分词
+        if (!quickSearchWord.isEmpty())
+            return; // 如果经有分词了，不再进行二次分词
         // 分词
-        OkGo.<String>get("https://api.yesapi.cn/?service=App.Scws.GetWords&text=" + searchTitle + "&app_key=CEE4B8A091578B252AC4C92FB4E893C3&sign=CB7602F3AC922808AF5D475D8DA33302")
+        OkGo.<String>get("https://api.yesapi.cn/?service=App.Scws.GetWords&text=" + searchTitle
+                + "&app_key=CEE4B8A091578B252AC4C92FB4E893C3&sign=CB7602F3AC922808AF5D475D8DA33302")
                 .tag("fenci")
                 .execute(new AbsCallback<String>() {
                     @Override
@@ -315,7 +337,8 @@ public class FastSearchActivity extends BaseActivity {
                             th.printStackTrace();
                         }
                         quickSearchWord.add(searchTitle);
-                        EventBus.getDefault().post(new RefreshEvent(RefreshEvent.TYPE_QUICK_SEARCH_WORD, quickSearchWord));
+                        EventBus.getDefault()
+                                .post(new RefreshEvent(RefreshEvent.TYPE_QUICK_SEARCH_WORD, quickSearchWord));
                     }
 
                     @Override
@@ -351,7 +374,8 @@ public class FastSearchActivity extends BaseActivity {
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void refresh(RefreshEvent event) {
         if (mSearchTitle != null) {
-//            mSearchTitle.setText(String.format(getString(R.string.fs_results) + " : %d/%d", finishedCount, spNames.size()));
+            // mSearchTitle.setText(String.format(getString(R.string.fs_results) + " :
+            // %d/%d", finishedCount, spNames.size()));
             finishedCount = searchAdapter.getData().size();
             mSearchTitle.setText(String.format(getString(R.string.fs_results) + " : %d", finishedCount));
         }
@@ -453,7 +477,8 @@ public class FastSearchActivity extends BaseActivity {
                     name = n;
                 }
             }
-            if (name == "") return key;
+            if (name == "")
+                return key;
 
             List<String> names = spListAdapter.getData();
             for (int i = 0; i < names.size(); ++i) {
@@ -472,7 +497,8 @@ public class FastSearchActivity extends BaseActivity {
     private void searchData(AbsXml absXml) {
         String lastSourceKey = "";
 
-        if (absXml != null && absXml.movie != null && absXml.movie.videoList != null && absXml.movie.videoList.size() > 0) {
+        if (absXml != null && absXml.movie != null && absXml.movie.videoList != null
+                && absXml.movie.videoList.size() > 0) {
             List<Movie.Video> data = new ArrayList<>();
             for (Movie.Video video : absXml.movie.videoList) {
                 data.add(video);
@@ -492,6 +518,11 @@ public class FastSearchActivity extends BaseActivity {
                 if (!isFilterMode)
                     mGridView.setVisibility(View.VISIBLE);
                 searchAdapter.setNewData(data);
+
+                // Update Filter Adapter if new data matches current filter
+                if (isFilterMode && searchFilterKey != null && resultVods.containsKey(searchFilterKey)) {
+                    searchAdapterFilter.setNewData(resultVods.get(searchFilterKey));
+                }
             }
         }
 
@@ -522,5 +553,94 @@ public class FastSearchActivity extends BaseActivity {
             th.printStackTrace();
         }
         EventBus.getDefault().unregister(this);
+    }
+
+    private android.app.Dialog sourceDialog;
+    private TvRecyclerView mGridViewSource;
+    private FastListAdapter sourceAdapter;
+
+    private void initSourceDialog() {
+        sourceDialog = new android.app.Dialog(this, R.style.FullScreenDialog);
+        View dialogView = View.inflate(this, R.layout.dialog_source_selector, null);
+        sourceDialog.setContentView(dialogView);
+        sourceDialog.setCancelable(true);
+
+        // Background click to dismiss
+        dialogView.findViewById(R.id.dialogBackground).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                sourceDialog.dismiss();
+            }
+        });
+
+        // Initialize source list in dialog
+        mGridViewSource = dialogView.findViewById(R.id.mGridViewSource);
+        mGridViewSource.setHasFixedSize(true);
+        mGridViewSource.setLayoutManager(new V7LinearLayoutManager(this.mContext, 1, false));
+        sourceAdapter = new FastListAdapter();
+        mGridViewSource.setAdapter(sourceAdapter);
+
+        // Populate sources
+        ArrayList<String> sourceNames = new ArrayList<>();
+        sourceNames.add("全部");
+        // spNames maps key -> name. We want names.
+        if (spNames != null) {
+            for (String name : spNames.values()) {
+                if (!sourceNames.contains(name)) {
+                    sourceNames.add(name);
+                }
+            }
+        }
+        sourceAdapter.setNewData(sourceNames);
+
+        sourceAdapter.setOnItemClickListener(new BaseQuickAdapter.OnItemClickListener() {
+            @Override
+            public void onItemClick(BaseQuickAdapter adapter, View view, int position) {
+                String name = sourceAdapter.getItem(position);
+                if (getString(R.string.fs_show_all).equals(name)) {
+                    searchFilterKey = "";
+                    isFilterMode = false;
+                    filterResult(name); // Use filterResult to reset view
+                } else {
+                    String key = spNames.get(name);
+                    if (key != null) {
+                        searchFilterKey = key;
+                        isFilterMode = true;
+                        // Trigger search for this source
+                        new Thread(new Runnable() {
+                            @Override
+                            public void run() {
+                                try {
+                                    sourceViewModel.getSearch(key, searchTitle);
+                                } catch (Exception e) {
+                                    e.printStackTrace();
+                                }
+                            }
+                        }).start();
+                        filterResult(name); // Filter immediately (might be empty initially)
+                    } else {
+                        filterResult(name);
+                    }
+                }
+                sourceDialog.dismiss();
+            }
+        });
+    }
+
+    private void showSourceDialog() {
+        if (sourceDialog != null) {
+            // Update data just in case spNames loaded late
+            if (sourceAdapter != null && spNames != null && sourceAdapter.getData().size() <= 1) {
+                ArrayList<String> sourceNames = new ArrayList<>();
+                sourceNames.add("全部");
+                for (String name : spNames.values()) {
+                    if (!sourceNames.contains(name)) {
+                        sourceNames.add(name);
+                    }
+                }
+                sourceAdapter.setNewData(sourceNames);
+            }
+            sourceDialog.show();
+        }
     }
 }

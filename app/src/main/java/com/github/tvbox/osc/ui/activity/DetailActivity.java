@@ -146,7 +146,7 @@ public class DetailActivity extends BaseActivity {
 
     // preview : true 开启 false 关闭
     VodInfo previewVodInfo = null;
-    boolean showPreview = Hawk.get(HawkConfig.SHOW_PREVIEW, true);
+    boolean showPreview;
     public boolean fullWindows = false;
     ViewGroup.LayoutParams windowsPreview = null;
     ViewGroup.LayoutParams windowsFull = null;
@@ -192,11 +192,20 @@ public class DetailActivity extends BaseActivity {
 
     @Override
     protected void init() {
+        showPreview = !isMobile() && Hawk.get(HawkConfig.SHOW_PREVIEW, true);
         EventBus.getDefault().register(this);
         initReceiver();
         initView();
         initViewModel();
         initData();
+    }
+
+    private boolean isMobile() {
+        try {
+            return getResources().getBoolean(R.bool.is_mobile);
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     @Override
@@ -222,7 +231,8 @@ public class DetailActivity extends BaseActivity {
                 public void onReceive(Context context, Intent intent) {
                     String action = intent.getAction();
                     if (action != null && action.equals(Intent.ACTION_CLOSE_SYSTEM_DIALOGS)) {
-                        openBackgroundPlay = Hawk.get(HawkConfig.BACKGROUND_PLAY_TYPE, 0) == 1 && playFragment.getPlayer() != null && playFragment.getPlayer().isPlaying();
+                        openBackgroundPlay = Hawk.get(HawkConfig.BACKGROUND_PLAY_TYPE, 0) == 1
+                                && playFragment.getPlayer() != null && playFragment.getPlayer().isPlaying();
                     }
                 }
             };
@@ -259,7 +269,8 @@ public class DetailActivity extends BaseActivity {
         mGridView.setHasFixedSize(false);
         mGridViewLayoutMgr = new V7GridLayoutManager(this.mContext, 6);
         mGridView.setLayoutManager(mGridViewLayoutMgr);
-//        mGridView.setLayoutManager(new V7GridLayoutManager(this.mContext, isBaseOnWidth() ? 6 : 7));
+        // mGridView.setLayoutManager(new V7GridLayoutManager(this.mContext,
+        // isBaseOnWidth() ? 6 : 7));
         seriesAdapter = new SeriesAdapter();
         mGridView.setAdapter(seriesAdapter);
         mGridViewFlag = findViewById(R.id.mGridViewFlag);
@@ -299,7 +310,7 @@ public class DetailActivity extends BaseActivity {
                     }
                     refreshList();
                     insertVod(firstsourceKey, vodInfo);
-                    //seriesAdapter.notifyDataSetChanged();
+                    // seriesAdapter.notifyDataSetChanged();
                 }
             }
         });
@@ -391,7 +402,7 @@ public class DetailActivity extends BaseActivity {
                     public void run() {
                         FastClickCheckUtil.check(v);
                         DescDialog dialog = new DescDialog(mContext);
-                        //  dialog.setTip("内容简介");
+                        // dialog.setTip("内容简介");
                         dialog.setDescribe(removeHtmlTag(mVideo.des));
                         dialog.show();
                     }
@@ -406,7 +417,8 @@ public class DetailActivity extends BaseActivity {
                     @Override
                     public void run() {
                         FastClickCheckUtil.check(v);
-                        ClipboardManager clipprofile = (ClipboardManager) DetailActivity.this.getSystemService(Context.CLIPBOARD_SERVICE);
+                        ClipboardManager clipprofile = (ClipboardManager) DetailActivity.this
+                                .getSystemService(Context.CLIPBOARD_SERVICE);
                         String cpContent = removeHtmlTag(mVideo.des);
                         ClipData clipData = ClipData.newPlainText(null, cpContent);
                         clipprofile.setPrimaryClip(clipData);
@@ -420,10 +432,11 @@ public class DetailActivity extends BaseActivity {
         tvPlayUrl.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                //获取剪切板管理器
+                // 获取剪切板管理器
                 ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
-                //设置内容到剪切板
-                cm.setPrimaryClip(ClipData.newPlainText(null, vodInfo.seriesMap.get(vodInfo.playFlag).get(vodInfo.getplayIndex()).url));
+                // 设置内容到剪切板
+                cm.setPrimaryClip(ClipData.newPlainText(null,
+                        vodInfo.seriesMap.get(vodInfo.playFlag).get(vodInfo.getplayIndex()).url));
                 Toast.makeText(DetailActivity.this, getString(R.string.det_url), Toast.LENGTH_SHORT).show();
             }
         });
@@ -503,14 +516,15 @@ public class DetailActivity extends BaseActivity {
                         vodInfo.playGroup = GroupIndex;
                         reload = true;
                     }
-                    //解决当前集不刷新的BUG
+                    // 解决当前集不刷新的BUG
                     if (!vodInfo.playFlag.equals(preFlag)) {
                         reload = true;
                     }
-                    //选集全屏 想选集不全屏的注释下面一行
+                    // 选集全屏 想选集不全屏的注释下面一行
                     if (showPreview && !fullWindows && playFragment.getPlayer().isPlaying())
                         toggleFullPreview();
-                    if (reload || !showPreview) jumpToPlay();
+                    if (reload || !showPreview)
+                        jumpToPlay();
                 }
             }
         });
@@ -549,7 +563,8 @@ public class DetailActivity extends BaseActivity {
         tvName.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                ClipboardManager clipboard = (ClipboardManager) DetailActivity.this.getSystemService(Context.CLIPBOARD_SERVICE);
+                ClipboardManager clipboard = (ClipboardManager) DetailActivity.this
+                        .getSystemService(Context.CLIPBOARD_SERVICE);
                 String cpContent = "视频ID：" + vodId + "，图片地址：" + (mVideo == null ? "" : mVideo.pic);
                 ClipData clipData = ClipData.newPlainText(null, cpContent);
                 clipboard.setPrimaryClip(clipData);
@@ -562,7 +577,7 @@ public class DetailActivity extends BaseActivity {
         if (vodInfo != null && vodInfo.seriesMap.get(vodInfo.playFlag).size() > 0) {
             preFlag = vodInfo.playFlag;
             Bundle bundle = new Bundle();
-            //保存历史
+            // 保存历史
             insertVod(firstsourceKey, vodInfo);
             bundle.putString("sourceKey", sourceKey);
             bundle.putSerializable("VodInfo", vodInfo);
@@ -628,7 +643,7 @@ public class DetailActivity extends BaseActivity {
 
             // Dynamic series list width
             Paint pFont = new Paint();
-            //List<VodInfo.VodSeries> list = vodInfo.seriesMap.get(vodInfo.playFlag);
+            // List<VodInfo.VodSeries> list = vodInfo.seriesMap.get(vodInfo.playFlag);
             int listSize = list.size();
             int w = 1;
             for (int i = 0; i < listSize; ++i) {
@@ -640,8 +655,10 @@ public class DetailActivity extends BaseActivity {
             w += 32;
             int screenWidth = getWindowManager().getDefaultDisplay().getWidth() / 3;
             int offset = screenWidth / w;
-            if (offset <= 2) offset = 2;
-            if (offset > 6) offset = 6;
+            if (offset <= 2)
+                offset = 2;
+            if (offset > 6)
+                offset = 6;
             mGridViewLayoutMgr.setSpanCount(offset);
 
             List<VodSeriesGroup> seriesGroupList = getSeriesGroupList();
@@ -671,7 +688,9 @@ public class DetailActivity extends BaseActivity {
         try {
             List<VodInfo.VodSeries> vodSeries = vodInfo.seriesMap.get(vodInfo.playFlag);
             int size = vodSeries.size();
-            GroupCount = size > 2500.0d ? 300 : size > 1500.0d ? 200 : size > 1000.0d ? 150 : size > 500.0d ? 100 : size > 300.0d ? 50 : size > 100.0d ? 30 : 20;
+            GroupCount = size > 2500.0d ? 300
+                    : size > 1500.0d ? 200
+                            : size > 1000.0d ? 150 : size > 500.0d ? 100 : size > 300.0d ? 50 : size > 100.0d ? 30 : 20;
             vodInfo.playGroupCount = GroupCount;
             GroupIndex = (int) Math.floor(vodInfo.getplayIndex() / (GroupCount + 0.0f));
             if (GroupIndex < 0) {
@@ -732,7 +751,8 @@ public class DetailActivity extends BaseActivity {
         sourceViewModel.detailResult.observe(this, new Observer<AbsXml>() {
             @Override
             public void onChanged(AbsXml absXml) {
-                if (absXml != null && absXml.movie != null && absXml.movie.videoList != null && absXml.movie.videoList.size() > 0) {
+                if (absXml != null && absXml.movie != null && absXml.movie.videoList != null
+                        && absXml.movie.videoList.size() > 0) {
                     showSuccess();
                     if (!TextUtils.isEmpty(absXml.msg) && !absXml.msg.equals("数据列表")) {
                         Toast.makeText(DetailActivity.this, absXml.msg, Toast.LENGTH_SHORT).show();
@@ -741,19 +761,23 @@ public class DetailActivity extends BaseActivity {
                     }
                     mVideo = absXml.movie.videoList.get(0);
                     mVideo.id = vodId;
-                    if (TextUtils.isEmpty(mVideo.name)) mVideo.name = "片名";
+                    if (TextUtils.isEmpty(mVideo.name))
+                        mVideo.name = "片名";
                     vodInfo = new VodInfo();
                     vodInfo.setVideo(mVideo);
                     vodInfo.sourceKey = mVideo.sourceKey;
                     sourceKey = mVideo.sourceKey;
 
                     tvName.setText(mVideo.name);
-                    setTextShow(tvSite, getString(R.string.det_source), ApiConfig.get().getSource(firstsourceKey).getName());
-                    setTextShow(tvYear, getString(R.string.det_year), mVideo.year == 0 ? "" : String.valueOf(mVideo.year));
+                    setTextShow(tvSite, getString(R.string.det_source),
+                            ApiConfig.get().getSource(firstsourceKey).getName());
+                    setTextShow(tvYear, getString(R.string.det_year),
+                            mVideo.year == 0 ? "" : String.valueOf(mVideo.year));
                     setTextShow(tvArea, getString(R.string.det_area), mVideo.area);
                     setTextShow(tvLang, getString(R.string.det_lang), mVideo.lang);
                     if (!firstsourceKey.equals(sourceKey)) {
-                        setTextShow(tvType, getString(R.string.det_type), "[" + ApiConfig.get().getSource(sourceKey).getName() + "] 解析");
+                        setTextShow(tvType, getString(R.string.det_type),
+                                "[" + ApiConfig.get().getSource(sourceKey).getName() + "] 解析");
                     } else {
                         setTextShow(tvType, getString(R.string.det_type), mVideo.type);
                     }
@@ -900,12 +924,12 @@ public class DetailActivity extends BaseActivity {
                         seriesAdapter.getData().get(vodInfo.playIndex).selected = true;
                         seriesAdapter.notifyItemChanged(vodInfo.playIndex);
                         mGridView.scrollToPosition(vodInfo.playIndex);
-                        //保存历史
+                        // 保存历史
                         insertVod(firstsourceKey, vodInfo);
                     }
                 } else if (event.obj instanceof JSONObject) {
                     vodInfo.playerCfg = ((JSONObject) event.obj).toString();
-                    //保存历史
+                    // 保存历史
                     insertVod(firstsourceKey, vodInfo);
                 }
             }
@@ -991,7 +1015,8 @@ public class DetailActivity extends BaseActivity {
         quickSearchData.clear();
         quickSearchWord.add(searchTitle);
         // 分词
-        OkGo.<String>get("https://api.yesapi.cn/?service=App.Scws.GetWords&text=" + searchTitle + "&app_key=CEE4B8A091578B252AC4C92FB4E893C3&sign=CB7602F3AC922808AF5D475D8DA33302")
+        OkGo.<String>get("https://api.yesapi.cn/?service=App.Scws.GetWords&text=" + searchTitle
+                + "&app_key=CEE4B8A091578B252AC4C92FB4E893C3&sign=CB7602F3AC922808AF5D475D8DA33302")
                 .tag("fenci")
                 .execute(new AbsCallback<String>() {
                     @Override
@@ -1018,7 +1043,8 @@ public class DetailActivity extends BaseActivity {
                             th.printStackTrace();
                         }
                         quickSearchWord.add(searchTitle);
-                        EventBus.getDefault().post(new RefreshEvent(RefreshEvent.TYPE_QUICK_SEARCH_WORD, quickSearchWord));
+                        EventBus.getDefault()
+                                .post(new RefreshEvent(RefreshEvent.TYPE_QUICK_SEARCH_WORD, quickSearchWord));
                     }
 
                     @Override
@@ -1067,7 +1093,8 @@ public class DetailActivity extends BaseActivity {
     }
 
     private void searchData(AbsXml absXml) {
-        if (absXml != null && absXml.movie != null && absXml.movie.videoList != null && absXml.movie.videoList.size() > 0) {
+        if (absXml != null && absXml.movie != null && absXml.movie.videoList != null
+                && absXml.movie.videoList.size() > 0) {
             List<Movie.Video> data = new ArrayList<>();
             for (Movie.Video video : absXml.movie.videoList) {
                 // 去除当前相同的影片
@@ -1111,15 +1138,17 @@ public class DetailActivity extends BaseActivity {
         OkGo.getInstance().cancelTag("quick_search");
         OkGo.getInstance().cancelTag("pushVod");
         EventBus.getDefault().unregister(this);
-        if (!showPreview) Thunder.stop(true);
+        if (!showPreview)
+            Thunder.stop(true);
     }
 
     @Override
     public void onUserLeaveHint() {
         // takagen99 : Additional check for external player
-        if (supportsPiPMode() && showPreview && !playFragment.extPlay && Hawk.get(HawkConfig.BACKGROUND_PLAY_TYPE, 0) == 2) {
+        if (supportsPiPMode() && showPreview && !playFragment.extPlay
+                && Hawk.get(HawkConfig.BACKGROUND_PLAY_TYPE, 0) == 2) {
             // 创建一个Intent对象，模拟按下Home键
-            try { //部分电视使用该方法启动首页闪退比如小米的澎湃OS
+            try { // 部分电视使用该方法启动首页闪退比如小米的澎湃OS
                 Intent intent = new Intent(Intent.ACTION_MAIN);
                 intent.addCategory(Intent.CATEGORY_HOME);
                 startActivity(intent);
@@ -1141,9 +1170,12 @@ public class DetailActivity extends BaseActivity {
                 ratio = new Rational(16, 9);
             }
             List<RemoteAction> actions = new ArrayList<>();
-            actions.add(generateRemoteAction(android.R.drawable.ic_media_previous, BROADCAST_ACTION_PREV, "Prev", "Play Previous"));
-            actions.add(generateRemoteAction(android.R.drawable.ic_media_play, BROADCAST_ACTION_PLAYPAUSE, "Play", "Play/Pause"));
-            actions.add(generateRemoteAction(android.R.drawable.ic_media_next, BROADCAST_ACTION_NEXT, "Next", "Play Next"));
+            actions.add(generateRemoteAction(android.R.drawable.ic_media_previous, BROADCAST_ACTION_PREV, "Prev",
+                    "Play Previous"));
+            actions.add(generateRemoteAction(android.R.drawable.ic_media_play, BROADCAST_ACTION_PLAYPAUSE, "Play",
+                    "Play/Pause"));
+            actions.add(
+                    generateRemoteAction(android.R.drawable.ic_media_next, BROADCAST_ACTION_NEXT, "Next", "Play Next"));
             PictureInPictureParams params = new PictureInPictureParams.Builder()
                     .setAspectRatio(ratio)
                     .setActions(actions).build();
@@ -1162,12 +1194,11 @@ public class DetailActivity extends BaseActivity {
 
     @RequiresApi(api = Build.VERSION_CODES.O)
     private RemoteAction generateRemoteAction(int iconResId, int actionCode, String title, String desc) {
-        final PendingIntent intent =
-                PendingIntent.getBroadcast(
-                        DetailActivity.this,
-                        actionCode,
-                        new Intent(BROADCAST_ACTION).putExtra("action", actionCode),
-                        0);
+        final PendingIntent intent = PendingIntent.getBroadcast(
+                DetailActivity.this,
+                actionCode,
+                new Intent(BROADCAST_ACTION).putExtra("action", actionCode),
+                0);
         final Icon icon = Icon.createWithResource(DetailActivity.this, iconResId);
         return (new RemoteAction(icon, title, desc, intent));
     }
@@ -1183,7 +1214,8 @@ public class DetailActivity extends BaseActivity {
 
                 @Override
                 public void onReceive(Context context, Intent intent) {
-                    if (intent == null || !intent.getAction().equals(BROADCAST_ACTION) || playFragment.getVodController() == null) {
+                    if (intent == null || !intent.getAction().equals(BROADCAST_ACTION)
+                            || playFragment.getVodController() == null) {
                         return;
                     }
 
@@ -1265,25 +1297,25 @@ public class DetailActivity extends BaseActivity {
     }
 
     // takagen99 : Commented out to allow monitor Click Event
-    //@Override
-    //public boolean dispatchTouchEvent(MotionEvent ev) {
-    //    if (showPreview && !fullWindows) {
-    //        Rect editTextRect = new Rect();
-    //        llPlayerFragmentContainerBlock.getHitRect(editTextRect);
-    //        if (editTextRect.contains((int) ev.getX(), (int) ev.getY())) {
-    //            return true;
-    //        }
-    //    }
-    //    return super.dispatchTouchEvent(ev);
-    //}
-
+    // @Override
+    // public boolean dispatchTouchEvent(MotionEvent ev) {
+    // if (showPreview && !fullWindows) {
+    // Rect editTextRect = new Rect();
+    // llPlayerFragmentContainerBlock.getHitRect(editTextRect);
+    // if (editTextRect.contains((int) ev.getX(), (int) ev.getY())) {
+    // return true;
+    // }
+    // }
+    // return super.dispatchTouchEvent(ev);
+    // }
 
     public void toggleFullPreview() {
         if (windowsPreview == null) {
             windowsPreview = llPlayerFragmentContainer.getLayoutParams();
         }
         if (windowsFull == null) {
-            windowsFull = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+            windowsFull = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT);
         }
 
         // Full Window flag

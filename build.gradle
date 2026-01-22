@@ -9,7 +9,6 @@ buildscript {
         maven { url "https://maven.aliyun.com/repository/releases" }
         maven { url "https://maven.aliyun.com/repository/public" }
         maven { url "https://storage.googleapis.com/r8-releases/raw" }
-        maven { url "https://chaquo.com/maven" }
     }
     dependencies {
         classpath 'com.android.tools.build:gradle:7.4.2'
@@ -18,18 +17,22 @@ buildscript {
         // in the individual module build.gradle files
         classpath("com.android.tools:r8:8.5.35")
         classpath 'com.yanzhenjie.andserver:plugin:2.1.12'
-        classpath "com.chaquo.python:gradle:12.0.1"
     }
 }
 
 allprojects {
     repositories {
+        // 阿里云镜像放在最前面
+        maven { url 'https://maven.aliyun.com/repository/public/' }
+        maven { url 'https://maven.aliyun.com/repository/google/' }
+        maven { url 'https://maven.aliyun.com/repository/jcenter/' }
+        maven { url 'https://maven.aliyun.com/repository/gradle-plugin' }
+
+        // 原有的源保留在后面作为备用
         google()
         mavenCentral()
+        jcenter()
         maven { url "https://jitpack.io" }
-        maven { url "https://maven.aliyun.com/repository/releases" }
-        maven { url "https://maven.aliyun.com/repository/public" }
-        gradlePluginPortal()
     }
 }
 
